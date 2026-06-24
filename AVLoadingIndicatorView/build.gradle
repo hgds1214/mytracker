@@ -4,6 +4,7 @@ android {
     compileSdkVersion 32
 
     defaultConfig {
+        namespace "com.wang.avi"
         minSdkVersion 21
         targetSdkVersion 32
     }

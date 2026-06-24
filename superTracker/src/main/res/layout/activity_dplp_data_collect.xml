@@ -1,0 +1,504 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    >
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#061B3A">
+
+        <!-- 顶部标题栏 -->
+        <LinearLayout
+            android:id="@+id/topBar"
+            android:layout_width="0dp"
+            android:layout_height="30dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:background="#012975"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent">
+
+            <TextView
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:gravity="center"
+                android:text="≋"
+                android:textColor="#FFFFFF"
+                android:textSize="20sp" />
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:src="@mipmap/titlebar"
+                />
+            <TextView
+                android:id="@+id/tvShowDebug"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="显示日志"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp" />
+
+        </LinearLayout>
+
+        <!-- WiFi状态栏 -->
+        <LinearLayout
+            android:id="@+id/tvWifi"
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:orientation="horizontal"
+            app:layout_constraintTop_toBottomOf="@id/topBar"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:background="@drawable/bg_wifi_bar"
+            >
+            <ImageView
+                android:id="@+id/wifiStatusImg"
+                android:layout_marginLeft="10dp"
+                android:layout_width="15dp"
+                android:layout_height="30dp"
+                android:src="@mipmap/wifi"
+                />
+            <TextView
+                android:id="@+id/wifiStatusTx"
+                android:layout_width="wrap_content"
+                android:layout_height="30dp"
+                android:gravity="center_vertical"
+                android:paddingStart="12dp"
+                android:text="● 未连接 WiFi"
+                android:textColor="#ff0000"
+                android:textSize="10sp"
+                />
+            <TextView
+                android:id="@+id/wifiNameTx"
+                android:layout_marginLeft="5dp"
+                android:layout_width="wrap_content"
+                android:layout_height="30dp"
+                android:gravity="center"
+                android:textColor="#ff0000"
+                android:textSize="12dp"
+                android:text="请连接设备wifi"
+                />
+
+        </LinearLayout>
+        <!-- 底部状态栏 -->
+        <LinearLayout
+            android:id="@+id/bottomBar"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:visibility="visible"
+            android:background="@drawable/bg_wifi_bar"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent">
+
+            <TextView
+                android:layout_marginTop="8dp"
+                android:id="@+id/tvProjectName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="whcs"
+                android:textColor="#BFD0EA"
+                android:textSize="14sp" />
+            <TextView
+                android:layout_marginTop="8dp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="5dp"
+                android:layout_marginRight="5dp"
+                android:text="-"
+                android:textColor="#BFD0EA"
+                android:textSize="14sp" />
+            <TextView
+                android:layout_marginTop="8dp"
+                android:id="@+id/tvLotNumber"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="whcs"
+                android:textColor="#BFD0EA"
+                android:textSize="14sp" />
+
+
+
+            <TextView
+                android:layout_marginTop="8dp"
+                android:id="@+id/tvPointCount"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="end"
+                android:text="检测员: "
+                android:textColor="#BFD0EA"
+                android:textSize="14sp" />
+            <TextView
+                android:layout_marginTop="8dp"
+                android:id="@+id/tvdetector"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text=" "
+                android:textColor="#BFD0EA"
+                android:textSize="14sp" />
+
+        </LinearLayout>
+
+        <!-- 上方内容区 -->
+        <LinearLayout
+            android:id="@+id/topContent"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_white_card"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="0dp"
+            android:layout_marginBottom="30dp"
+            android:layout_marginTop="60dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/topBar">
+            <!-- 设备状态卡片 -->
+            <LinearLayout
+                android:id="@+id/statusCardLy"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="visible"
+                android:orientation="horizontal"
+                >
+                <androidx.viewpager2.widget.ViewPager2
+                    android:visibility="visible"
+                    android:id="@+id/viewPagerCard"
+                    android:layout_width="0dp"
+                    android:layout_height="235dp"
+                    android:layout_marginTop="6dp"
+                    android:layout_marginRight="8dp"
+                    android:layout_marginLeft="8dp"
+                    android:layout_marginBottom="6dp"
+                    android:padding="2dp"
+                    android:layout_weight="2"
+                    android:clipToPadding="false"
+                    android:clipChildren="false" />
+                <!-- 数据采集卡片 -->
+                <androidx.cardview.widget.CardView
+                    android:layout_width="0dp"
+                    android:layout_height="235dp"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginRight="8dp"
+                    android:layout_marginBottom="8dp"
+                    android:layout_weight="1"
+                    app:cardBackgroundColor="#FFFFFF"
+                    app:cardCornerRadius="15dp"
+                    app:cardElevation="4dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+
+                        android:orientation="vertical"
+                        android:padding="5dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            >
+                            <ImageView
+                                android:layout_width="30dp"
+                                android:layout_height="match_parent"
+                                android:src="@mipmap/active_info"
+                                />
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="left"
+                                android:text="数据采集"
+                                android:textColor="#102A4C"
+                                android:textSize="15sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="#eeeeee"
+                            android:layout_margin="5dp"
+                            />
+                        <Button
+                            android:id="@+id/beginCollectBtn"
+                            android:layout_width="match_parent"
+                            android:layout_height="45dp"
+                            android:layout_marginTop="14dp"
+                            android:background="@drawable/bg_blue_button"
+                            android:text="▶  启动采集"
+                            android:textColor="#FFFFFF"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <Button
+                            android:id="@+id/btnSystemSetting"
+                            android:layout_width="match_parent"
+                            android:layout_height="45dp"
+                            android:layout_marginTop="14dp"
+                            android:background="@drawable/bg_blue_button"
+                            android:text="⚙  系统设置"
+                            android:textColor="#FFFFFF"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <Button
+                            android:id="@+id/btnUpload"
+                            android:layout_width="match_parent"
+                            android:layout_height="45dp"
+                            android:layout_marginTop="14dp"
+                            android:background="@drawable/bg_blue_button"
+                            android:text="☁  数据保存"
+                            android:textColor="#FFFFFF"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                    </LinearLayout>
+
+                </androidx.cardview.widget.CardView>
+            </LinearLayout>
+
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="8dp"
+                android:layout_marginRight="8dp"
+                android:layout_marginTop="0dp"
+                android:layout_marginBottom="5dp"
+                android:layout_weight="1"
+                app:cardBackgroundColor="#FFFFFF"
+                app:cardCornerRadius="15dp"
+                app:cardElevation="4dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="5dp"
+                    >
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:layout_gravity="center_vertical"
+                        >
+                        <ImageView
+                            android:layout_marginLeft="8dp"
+                            android:layout_marginTop="3dp"
+                            android:layout_width="17dp"
+                            android:layout_height="17dp"
+                            android:src="@mipmap/sample"
+                            />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="match_parent"
+                            android:layout_weight="0"
+                            android:gravity="left|center_vertical"
+                            android:text="  数据分析"
+                            android:textColor="#102A4C"
+                            android:textSize="12dp"
+                            android:textStyle="bold" />
+
+<!--                        <SeekBar-->
+<!--                            android:id="@+id/seekBar"-->
+<!--                            android:layout_width="0dp"-->
+<!--                            android:layout_weight="1"-->
+<!--                            android:layout_height="match_parent"-->
+<!--                            android:max="9"-->
+<!--                            android:progress="4"-->
+<!--                            android:thumbTint="#00E5FF"-->
+<!--                            android:progressTint="#00E5FF"-->
+<!--                            />-->
+                        <com.zeus.tec.util.StepSliderView
+                            android:id="@+id/ampStepSlider"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:layout_height="match_parent"/>
+                        <TextView
+                            android:id="@+id/tvRealTimeData"
+                            android:layout_width="wrap_content"
+                            android:layout_height="match_parent"
+                            android:gravity="center"
+                            android:visibility="gone"
+                            android:layout_marginRight="8dp"
+                            android:paddingStart="16dp"
+                            android:paddingEnd="16dp"
+                            android:text="实时数据  ˅"
+                            android:textColor="#0D6EFD"
+                            android:textSize="14sp"
+                            android:background="@drawable/bg_light_status" />
+
+                        <TextView
+                            android:id="@+id/tvFullScreen"
+                            android:layout_width="25dp"
+                            android:layout_height="25dp"
+                            android:gravity="center"
+                            android:layout_marginRight="8dp"
+                            android:text="⛶"
+                            android:textColor="#0B2B55"
+                            android:textSize="22sp" />
+                    </LinearLayout>
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="#eeeeee"
+                        android:layout_margin="5dp"
+                        />
+                    <ScrollView
+                        android:id="@+id/chartScroll"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fillViewport="true"
+                        android:background="#F4F7FB"
+                        >
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="0dp">
+                            <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+                                android:id="@+id/chart_frameLy"
+                                android:layout_width="match_parent"
+                                android:layout_height="340dp"
+                                android:layout_marginBottom="10dp"
+                                android:background="@drawable/bg_chart_card"
+                                android:padding="5dp">
+                                <!-- 这里后续可以替换成 MPAndroidChart 的 LineChart -->
+                                <com.github.mikephil.charting.charts.LineChart
+                                    android:id="@+id/chart1"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent"
+                                    android:background="@drawable/bg_chart_card"/>
+                                <TextView
+                                    android:visibility="gone"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="  ●   "
+                                    android:textColor="#FFFFFF"
+                                    android:textSize="12sp"
+                                    android:textStyle="bold" />
+                                <TextView
+                                    android:visibility="gone"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="       通道 1"
+                                    android:textColor="#FFFFFF"
+                                    android:textSize="12sp"
+                                    android:textStyle="bold" />
+
+                            </FrameLayout>
+                            <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+                                android:layout_width="match_parent"
+                                android:layout_height="170dp"
+                                android:layout_marginBottom="10dp"
+                                android:visibility="gone"
+                                android:background="@drawable/bg_chart_card"
+                                android:padding="5dp">
+
+                                <!-- 这里后续可以替换成 MPAndroidChart 的 LineChart -->
+                                <com.github.mikephil.charting.charts.LineChart
+                                    android:id="@+id/chart2"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent"
+                                    android:background="@drawable/bg_chart_card"/>
+                                <TextView
+                                    android:id="@+id/tvChannelName2"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="● 通道 2"
+                                    android:textColor="#FFFFFF"
+                                    android:textSize="15sp"
+                                    android:textStyle="bold" />
+                            </FrameLayout>
+                            <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+                                android:layout_width="match_parent"
+                                android:layout_height="170dp"
+                                android:layout_marginBottom="10dp"
+                                android:visibility="gone"
+                                android:background="@drawable/bg_chart_card"
+                                android:padding="5dp">
+                                <!-- 这里后续可以替换成 MPAndroidChart 的 LineChart -->
+                                <com.github.mikephil.charting.charts.LineChart
+                                    android:id="@+id/chart3"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent"
+                                    android:background="@drawable/bg_chart_card"/>
+                                <TextView
+                                    android:id="@+id/tvChannelName3"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="● 通道 3"
+                                    android:textColor="#FFFFFF"
+                                    android:textSize="15sp"
+                                    android:textStyle="bold" />
+                            </FrameLayout>
+                            <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+                                android:layout_width="match_parent"
+                                android:layout_height="170dp"
+                                android:layout_marginBottom="10dp"
+                                android:visibility="gone"
+                                android:background="@drawable/bg_chart_card"
+                                android:padding="5dp">
+                                <!-- 这里后续可以替换成 MPAndroidChart 的 LineChart -->
+                                <com.github.mikephil.charting.charts.LineChart
+                                    android:id="@+id/chart4"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent"
+                                    android:background="@drawable/bg_chart_card"/>
+                                <TextView
+                                    android:id="@+id/tvChannelName4"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="● 通道 4"
+                                    android:textColor="#FFFFFF"
+                                    android:textSize="15sp"
+                                    android:textStyle="bold" />
+                            </FrameLayout>
+                            <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+                                android:layout_width="match_parent"
+                                android:layout_height="170dp"
+                                android:layout_marginBottom="5dp"
+                                android:visibility="gone"
+                                android:background="@drawable/bg_chart_card"
+                                android:padding="5dp">
+                                <!-- 这里后续可以替换成 MPAndroidChart 的 LineChart -->
+                                <com.github.mikephil.charting.charts.LineChart
+                                    android:id="@+id/chart5"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent"
+                                    android:background="@drawable/bg_chart_card"/>
+                                <TextView
+                                    android:id="@+id/tvChannelName"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="● 通道 5"
+                                    android:textColor="#FFFFFF"
+                                    android:textSize="15sp"
+                                    android:textStyle="bold" />
+                            </FrameLayout>
+
+                        </LinearLayout>
+
+                    </ScrollView>
+                </LinearLayout>
+
+            </androidx.cardview.widget.CardView>
+            <!-- 图表区域 -->
+
+        </LinearLayout>
+
+        <!-- 数据分析标题 -->
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</FrameLayout>

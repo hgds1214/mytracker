@@ -292,6 +292,7 @@ public class ProjectleidainfoActivity extends BaseActivity implements DialogCall
                     @Override
                     public void onNegativeButtonClick() {
                         startActivity(new Intent(ProjectleidainfoActivity.this, LeidaDataCollectActivity.class));
+                       finish();
                     }
                 });
             }

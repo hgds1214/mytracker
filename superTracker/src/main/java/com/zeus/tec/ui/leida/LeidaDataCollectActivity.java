@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Environment;
@@ -46,10 +47,15 @@ import com.zeus.tec.model.utils.FeedbackUtil;
 import com.zeus.tec.model.utils.log.SuperLogUtil;
 
 
+import java.net.DatagramPacket;
+import java.net.DatagramSocket;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 public class LeidaDataCollectActivity extends AppCompatActivity {
 
@@ -94,10 +100,73 @@ public class LeidaDataCollectActivity extends AppCompatActivity {
         LoadLastProject();
         cache.CreatReceiveThread(LeidaDataCollectActivity.this);
         cache.CreatSendSocket();
-        Thread th = new Thread(this::RefreshStatus);
-        th.start();
+        getIP();
         initListener();
     }
+
+    private void getIP (){
+        Thread th = new Thread(this::RefreshStatus);
+        th.start();
+        Thread th1 = new Thread(() -> {
+            try {
+                byte[] buffer = new byte[1024];
+                rec_client = new DatagramSocket(2425);
+                DatagramPacket packet = new DatagramPacket(buffer, buffer.length);
+                rec_client.receive(packet);
+                cache.server_ip = packet.getAddress().getHostAddress();
+                SharedPreferences sp = this.getSharedPreferences(PREF, Context.MODE_PRIVATE);
+                sp.edit()
+                        .putString(KEY_IP, packet.getAddress().getHostAddress())
+                        .putInt(KEY_PORT, 1234)
+                        .apply();
+                RefreshStatus();
+            } catch (Exception ex) {
+                ToastUtils.showLong(ex.getMessage());
+            }
+        });
+        th1.start();
+    }
+
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        startUdpLoop();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        stopUdpLoop();
+    }
+
+
+
+    private void startUdpLoop() {
+        stopUdpLoop();  // 防止重复启动
+        scheduler = Executors.newSingleThreadScheduledExecutor();
+
+        scheduler.scheduleAtFixedRate(() -> {
+            try {
+                RefreshStatus();
+            } catch (Exception e) {
+                ToastUtils.showLong(e.getMessage());
+            }
+        }, 0, 5, TimeUnit.SECONDS);
+    }
+
+    private void stopUdpLoop() {
+        if (scheduler != null) {
+            scheduler.shutdownNow();
+            scheduler = null;
+        }
+
+    }
+    private ScheduledExecutorService scheduler;
+    public DatagramSocket rec_client = null;
+    private static final String PREF = "udp_config";
+    private static final String KEY_IP = "udp_ip";
+    private static final String KEY_PORT = "udp_port";
 
     public AlarmCallback alarmCallback = new AlarmCallback() {
         @Override
@@ -138,9 +207,12 @@ public class LeidaDataCollectActivity extends AppCompatActivity {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         String filePath = cache.FileSavePath + "/" + "sys.properties";
         View view2 = View.inflate(LeidaDataCollectActivity.this, R.layout.set_device_ip, null);
-        final EditText deviceIP = (EditText) view2.findViewById(R.id.et_device_ip);
-        deviceIP.setText( INIutil.readINI(filePath,"server_ip","192.168.43.100"));
-        final Button btn = (Button) view2.findViewById(R.id.btn_sure);
+        final EditText deviceIP = view2.findViewById(R.id.et_device_ip);
+        SharedPreferences sp = this.getSharedPreferences(PREF, Context.MODE_PRIVATE);
+
+        deviceIP.setText(sp.getString(KEY_IP,"192.168.40.100"));
+       // deviceIP.setText( INIutil.readINI(filePath,"server_ip","192.168.43.100"));
+        final Button btn = view2.findViewById(R.id.btn_sure);
         builder.setTitle("IP").setIcon(R.mipmap.ic_launcher).setView(view2).setInverseBackgroundForced(false);
         AlertDialog dialog = builder.create();
         dialog.show();
@@ -693,6 +765,11 @@ public class LeidaDataCollectActivity extends AppCompatActivity {
         try {
             cache.CloseReceiveThread();
             cache.closeSendSocket();
+            if (rec_client!=null){
+                // rec_client.disconnect();
+                rec_client.close();
+            }
+
         } catch (Exception ex) {
             ToastUtils.showLong(ex.getLocalizedMessage());
         }

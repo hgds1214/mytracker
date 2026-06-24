@@ -32,6 +32,7 @@ import android.os.Message;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.View;
+import android.widget.CompoundButton;
 import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.Toast;
@@ -590,7 +591,7 @@ public class MaoganMainActivity extends AppCompatActivity implements View.OnClic
         switch (url) {
             case Url_Get_Setting: {
                 try {
-                    String json = getLoginJson("whrsm", "whrsm");
+                    String json = getLoginJson(login_Name, login_key);
                     // JSON 媒体类型
                     MediaType JSON = MediaType.get("application/json; charset=utf-8");
                     RequestBody body = RequestBody.create(json, JSON);
@@ -628,12 +629,30 @@ public class MaoganMainActivity extends AppCompatActivity implements View.OnClic
 
     }
 
+    public boolean isLockDevice =false;
     private void initView() {
         lvDevices = binding.lvDevices;
         lldevice = binding.llDevices;
         binding.ivStep1.setState(3);
         listdata = binding.listData;
         binding.tvStep1Text.setText("设备未连接,请先连接设备");
+        SharedPreferences sharedPreferences = getSharedPreferences("user", MODE_PRIVATE);
+        isLockDevice = sharedPreferences.getBoolean("MaoGan_isNewDevice",true);
+        binding.isLockSwitch.setChecked(isLockDevice);
+
+        binding.isLockSwitch.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                isLockDevice =isChecked;
+                SharedPreferences sharedPreferences = getSharedPreferences("user", MODE_PRIVATE);
+                //获取Editor对象的引用
+                SharedPreferences.Editor editor = sharedPreferences.edit();
+                //将获取过来的值放入文件
+                editor.putBoolean("MaoGan_isNewDevice",isChecked);
+                // 提交数据
+                editor.commit();
+            }
+        });
         refreshDataList();
         initLoginStatus();
     }
@@ -709,7 +728,8 @@ public class MaoganMainActivity extends AppCompatActivity implements View.OnClic
         maoganLoaclDataListAdapater = new MaoganLoaclDataListAdapater(this, fileItemInfoList, iMaoganDataUpdata);
         listdata.setAdapter(maoganLoaclDataListAdapater);
     }
-
+    private String login_Name = "whrsm";
+    private String login_key = "whrsm";
     @Override
     public void onClick(View v) {
         FeedbackUtil.getInstance().doFeedback();
@@ -717,7 +737,6 @@ public class MaoganMainActivity extends AppCompatActivity implements View.OnClic
             case R.id.tv_Data_Download:
                 if (binding.tvDataDownload.getText().toString().equals("连接设备")) {
                     binding.layoutPointRecord.setVisibility(View.GONE);
-
                     binding.tvProgramParamter.setVisibility(View.GONE);
                     lldevice.setVisibility(View.VISIBLE);
                     binding.tvNotDevice.setVisibility(View.VISIBLE);
@@ -728,12 +747,13 @@ public class MaoganMainActivity extends AppCompatActivity implements View.OnClic
                     layprogramparamter.setVisibility(View.GONE);
                     binding.layoutPointRecord.setVisibility(View.VISIBLE);
                     lldevice.setVisibility(View.GONE);
-
                     binding.tvProgramParamter.setVisibility(View.VISIBLE);
                     binding.tvDataDownload.setText("连接设备");
                 }
                 break;
             case R.id.btn_login: {
+                login_Name = String.valueOf(binding.loginNameEdt.getText());
+                login_key =  String.valueOf(binding.loginKeyEdt.getText());
                 httpPostrequest(Url_Get_Setting);
                 break;
             }case R.id.mul_updata_btn:{
@@ -789,7 +809,7 @@ public class MaoganMainActivity extends AppCompatActivity implements View.OnClic
                     BLEDevice bleDevice = (BLEDevice) msg.obj;
                     String bleDeviceName = bleDevice.getBluetoothDevice().getName();
                     if (bleDeviceName != null) {
-                        if (bleDeviceName.contains("YHZ") || bleDeviceName.contains("HLK") || bleDeviceName.contains("Maogan") || bleDeviceName.contains("MaoGan")) {
+                        if (bleDeviceName.contains("YHZ") || bleDeviceName.contains("G") || bleDeviceName.contains("HLK") || bleDeviceName.contains("Maogan") || bleDeviceName.contains("MaoGan")) {
 
                             lvDevicesAdapter.addDevice(bleDevice);
                             if (binding.tvNotDevice.getVisibility() == View.VISIBLE) {
@@ -846,12 +866,7 @@ public class MaoganMainActivity extends AppCompatActivity implements View.OnClic
                     byte[] recBufSuc = (byte[]) msg.obj;
                     //long t1 = System.currentTimeMillis();
                     receiveMessage(recBufSuc);
-                    //long t2 = System.currentTimeMillis();
-                    //  Log.w(TAG, String.valueOf(t2 - t1));
-
-                    //  String receiveResult = TypeConversion.bytes2HexString(recBufSuc, recBufSuc.length);
-                    // tvReceive.setText("接收数据成功，长度" + recBufSuc.length + "--> " + receiveResult);
-                    break;
+                     break;
                 case  BLEManager.BleOrder.BT_CLOSED:
                     Log.d(TAG, "系统蓝牙已关闭");
                     break;
@@ -971,6 +986,7 @@ public class MaoganMainActivity extends AppCompatActivity implements View.OnClic
     byte[] MG51FHbuf = new byte[84];
 
     private void initMG51FHbuf() {
+        if (!isLockDevice){
         MG51FHbuf[0] = 0x4d;
         MG51FHbuf[1] = 0x47;
         MG51FHbuf[2] = 0x35;
@@ -983,6 +999,12 @@ public class MaoganMainActivity extends AppCompatActivity implements View.OnClic
         MG51FHbuf[9] = 0x00;
         MG51FHbuf[10] = 0x00;
         MG51FHbuf[11] = 0x00;
+        }else {
+            MG51FHbuf[0] = 0x06;
+            MG51FHbuf[1] = 0x00;
+            MG51FHbuf[2] = 0x00;
+            MG51FHbuf[3] = 0x00;
+        }
     }
 
     private void saveDataFile(String fileName, byte[] buff) {
@@ -998,12 +1020,22 @@ public class MaoganMainActivity extends AppCompatActivity implements View.OnClic
         }
         char[] prj_name = str1.toString().toCharArray();
         char[] serial_num = tmpStrs[tmpStrs.length-1].toCharArray();
-        for (int i = 0; i < prj_name.length; i++) {
-            MG51FHbuf[12 + i] = (byte) prj_name[i];
+        if (!isLockDevice){
+            for (int i = 0; i < prj_name.length; i++) {
+                MG51FHbuf[12 + i] = (byte) prj_name[i];
+            }
+            for (int i = 0; i < serial_num.length; i++) {
+                MG51FHbuf[36 + i] = (byte) serial_num[i];
+            }
+        }else {
+            for (int i = 0; i < prj_name.length; i++) {
+                MG51FHbuf[4 + i] = (byte) prj_name[i];
+            }
+            for (int i = 0; i < serial_num.length; i++) {
+                MG51FHbuf[28 + i] = (byte) serial_num[i];
+            }
         }
-        for (int i = 0; i < serial_num.length; i++) {
-            MG51FHbuf[36 + i] = (byte) serial_num[i];
-        }
+
         //String [] strAry = fileName.split("-");
         String localFilePath = PathUtils.getExternalAppFilesPath() + File.separator + "MaoGanData"+File.separator + str1;
         if (FileUtils.isFileExists(localFilePath)) {
@@ -1171,8 +1203,9 @@ public class MaoganMainActivity extends AppCompatActivity implements View.OnClic
         if (!bleManager.initBle(mContext)) {//EB 90 80 7F 00 00
             Log.d(TAG, "该设备不支持低功耗蓝牙");
             Toast.makeText(mContext, "该设备不支持低功耗蓝牙", Toast.LENGTH_SHORT).show();
-        } else {
-
+        }
+        else
+        {
         }
     }
 
@@ -1309,7 +1342,7 @@ public class MaoganMainActivity extends AppCompatActivity implements View.OnClic
     /**
      * 蓝牙广播接收器
      */
-    private class BLEBroadcastReceiver extends BroadcastReceiver {
+    public  class BLEBroadcastReceiver extends BroadcastReceiver {
 
         @Override
         public void onReceive(Context context, Intent intent) {
@@ -1382,9 +1415,10 @@ public class MaoganMainActivity extends AppCompatActivity implements View.OnClic
             BluetoothDevice device1 = result.getDevice();
             @SuppressLint("MissingPermission") String bleDeviceName = device1.getName();
             if (bleDeviceName != null) {
-                if (bleDeviceName.contains("YHZ") || bleDeviceName.contains("HLK") || bleDeviceName.contains("Maogan")|| bleDeviceName.contains("MaoGan")) {
+                if (bleDeviceName.contains("YHZ") || bleDeviceName.contains("GJY") || bleDeviceName.contains("HLK") || bleDeviceName.contains("Maogan")|| bleDeviceName.contains("MaoGan")) {
                     lvDevicesAdapter.addDevice(new BLEDevice(device1, 100));
-                    if (binding.tvNotDevice.getVisibility() == View.VISIBLE) {
+                    if
+                    (binding.tvNotDevice.getVisibility() == View.VISIBLE) {
                         binding.tvNotDevice.setVisibility(View.GONE);
                     }
                 }

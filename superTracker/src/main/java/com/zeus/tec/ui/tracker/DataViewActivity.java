@@ -121,7 +121,6 @@ public class DataViewActivity extends AppCompatActivity {
                         break;
                     case R.id.tv_export:
                         doDelect(dataListAdapter.getItem(position));
-
                         break;
                     case R.id.tv_continue:
                         doContinue(dataListAdapter.getItem(position));

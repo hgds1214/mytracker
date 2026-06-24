@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/cardRoot"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="10dp"
+    android:orientation="vertical"
+    android:padding="14dp"
+    android:background="@drawable/bg_data_card">
+
+    <!-- 第一行：项目 + 状态 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/tvProjectName"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="项目名称"
+            android:textColor="#FFFFFF"
+            android:textSize="17sp"
+            android:textStyle="bold"
+            android:maxLines="1" />
+
+        <TextView
+            android:id="@+id/tvStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="26dp"
+            android:gravity="center"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:text="完整"
+            android:textColor="#16A34A"
+            android:textSize="12sp"
+            android:background="@drawable/bg_tag_green" />
+
+    </LinearLayout>
+
+    <!-- 钻孔编号 -->
+    <TextView
+        android:id="@+id/tvBoreholeNo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="钻孔编号：ZK-001"
+        android:textColor="#B8C7D9"
+        android:textSize="14sp" />
+
+    <!-- 采集时间 -->
+    <TextView
+        android:id="@+id/tvCollectTime"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="采集时间：2026-06-12 10:35:20"
+        android:textColor="#B8C7D9"
+        android:textSize="14sp" />
+
+    <!-- GPS -->
+    <TextView
+        android:id="@+id/tvGps"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="GPS：114°18'18.90&quot;E 30°18'18.90&quot;N"
+        android:textColor="#90CAF9"
+        android:textSize="13sp"
+        android:maxLines="1" />
+
+    <!-- 文件状态 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="36dp"
+        android:layout_marginTop="10dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/tvRawSize"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="rawdata.dat：12.80 MB"
+            android:textColor="#FFFFFF"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/tvInfoState"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="projectInfo.json"
+            android:textColor="#FFD54F"
+            android:textSize="13sp" />
+
+    </LinearLayout>
+
+    <!-- 操作按钮 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="42dp"
+        android:layout_marginTop="8dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/btnView"
+            style="@style/DataCardButton"
+            android:text="查看" />
+
+        <TextView
+            android:id="@+id/btnUpload"
+            style="@style/DataCardButton"
+            android:layout_marginStart="8dp"
+            android:text="上传" />
+
+        <TextView
+            android:id="@+id/btnDelete"
+            style="@style/DataCardButtonDanger"
+            android:layout_marginStart="8dp"
+            android:text="删除" />
+
+    </LinearLayout>
+
+</LinearLayout>

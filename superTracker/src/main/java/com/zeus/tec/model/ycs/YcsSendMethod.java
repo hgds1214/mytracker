@@ -264,10 +264,63 @@ public class YcsSendMethod {
         {
             result = -1;
         }
-
         return result;
     }
 
+    public List<float[]> GetChData(DatagramSocket socket, String address, int local_port, int server_prot,byte amp,float fs){
+        List<float[]> testDataList = new ArrayList<>();
+        try {
+            YcsSendBean order = new YcsSendBean(DataSize, OutTime);
+            if (code == 0x00) {
+                code = 0x01;
+            } else {
+                code = 0x00;
+            }
+            ReceiveBean Setting_order = order.GetChData(code,amp,fs);
+            Boolean success = order.SendOrder(Setting_order, socket, address, local_port, server_prot);
+            if (success && cache.DeviceOper.Data != null && cache.DeviceOper.Data.length > 0) {
+                byte[] tmp = new byte[512*3*2];
+                for (int i = 0; i < 3; i++) {
+                    float [] tepFloat = new float[512];
+                    for (int j = 0; j < 512; j++) {
+                        int index = 2*j+1024*i;
+                        tepFloat[j]= (ByteBuffer.wrap(cache.DeviceOper.Data,index,2).order(ByteOrder.LITTLE_ENDIAN).getShort()*10f/65535f
+                                );
+                    }
+                    testDataList.add(tepFloat);
+                }
+                ToastUtils.showLong("获取波形成功");
+                 return testDataList;
+            }
+        } catch (Exception ex) {
+            ToastUtils.showLong(ex.getMessage());
+            return   testDataList;
+        }
+        ToastUtils.showLong("波形数据解析异常");
+        return testDataList;
+    }
+
+    public int SendWaveTest(DatagramSocket socket, String address, int local_port, int server_prot,byte sendFs,short waveNumber){
+        int result = -1;
+        try {
+            YcsSendBean order = new YcsSendBean(DataSize, OutTime);
+            if (code == 0x00) {
+                code = 0x01;
+            } else {
+                code = 0x00;
+            }
+            ReceiveBean Setting_order = order.SendWaveTest(code,sendFs,waveNumber);
+            Boolean success = order.SendOrder(Setting_order, socket, address, local_port, server_prot);
+            if (success && cache.DeviceOper.Data != null && cache.DeviceOper.Data.length > 0) {
+                byte[] tmp = new byte[2];
+                tmp[1] = cache.DeviceOper.Data[0];
+                tmp[0] = cache.DeviceOper.Data[1];
+            }
+        } catch (Exception ex) {
+            result = -1;
+        }
+        return 1;
+    }
 
     public List<FileBean> GetCatalogue(DatagramSocket socket, String address, int local_port, int server_port) {
         Boolean ok = false;
@@ -397,6 +450,8 @@ public class YcsSendMethod {
         String time = s_year + "-" + s_month + "-" + s_day + " " + s_hour + ":" + s_minute + ":" + s_second;
         return time;
     }
+
+
 
     public int getint16(byte byte1, byte byte2) {
         byte[] byteArray = {byte1, byte2}; // 两字节的字节数组，byte1 为高字节，byte2 为低字节

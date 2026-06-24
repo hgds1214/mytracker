@@ -141,7 +141,6 @@ public class YcsMainCache {
     public static YcsMainCache GetInstance() {
         if (_instance == null) {
             _instance = new YcsMainCache();
-
         }
 //        if (_instance.pointList.isEmpty()) {
 //            _instance.pointList.add(new PointParamter("序号", "时间", "距离"));
@@ -235,7 +234,17 @@ public class YcsMainCache {
         return SendMethod1.GetSetting(sendSocket, server_ip, local_port, FileName, RAreaX, RAreaY, RAreaZ, TArea, MSpacing, SampleCount, SampleIntervel, TFreq, StackCount, PlusPower, SampleTimes, GYOThreshold);
     }
 
+    public List<float[]> GetChData (byte Amp,float fs){
+        return  SendMethod1.GetChData(sendSocket, server_ip, local_port, server_port, Amp,fs);
+    }
+
+    public int SendWaveTest (byte sendFs,short waveNumber){
+        return  SendMethod1.SendWaveTest(sendSocket, server_ip, local_port, server_port, sendFs,waveNumber);
+    }
+
     public List<FileBean> GetFilesName() {
         return SendMethod1.GetCatalogue(sendSocket, server_ip, local_port, server_port);
     }
+
+    //dark card //equities card skill fuwen  end_load --add baby
 }

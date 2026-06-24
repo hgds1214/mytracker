@@ -162,6 +162,7 @@
                     android:textSize="18dp"
                     android:textColor="#000000" />
                 <EditText
+                    android:id="@+id/login_name_edt"
                     android:layout_marginLeft="10dp"
                     android:layout_marginRight="10dp"
                     android:layout_width="0dp"
@@ -169,7 +170,7 @@
                     android:layout_weight="1"
                     android:hint="请输入账号"
                     android:textColor="#000000"
-                    android:text="whrsm"
+
                     android:textColorHint="#999999"
                     android:background="@drawable/bg_editbox_1"
                     />
@@ -190,6 +191,7 @@
                     android:textColor="#000000" />
 
                 <EditText
+                    android:id="@+id/login_key_edt"
                     android:layout_width="0dp"
                     android:layout_height="25dp"
                     android:layout_marginLeft="10dp"
@@ -197,7 +199,7 @@
                     android:layout_weight="1"
                     android:background="@drawable/bg_editbox_1"
                     android:hint="请输入密码"
-                    android:text="whrsm"
+
                     android:textColor="#000000"
                     android:textColorHint="#999999"
                     tools:ignore="TouchTargetSizeCheck" />
@@ -228,8 +230,8 @@
         <FrameLayout
             android:id="@+id/flStep"
             android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:padding="12dp">
+            android:layout_height="40dp"
+            android:padding="5dp">
 
             <View
                 android:id="@+id/iv_line_1"
@@ -282,10 +284,37 @@
                     android:id="@+id/tv_step_1_text"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginLeft="6dp"
+                    android:layout_marginLeft="1dp"
                     android:text="正在检测设备连接"
                     android:textColor="#222222"
-                    android:textSize="15sp" />
+                    android:textSize="13sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="horizontal"
+                    android:gravity="right"
+                    >
+                    <TextView
+                        android:id="@+id/new_device_tv"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="序列号"
+                        android:textColor="#222222"
+                        android:textSize="13sp" />
+
+                    <Switch
+                        android:id="@+id/is_lock_switch"
+                        android:layout_width="62dp"
+                        android:layout_height="match_parent"
+                        android:checked="false"
+                        android:showText="true"
+                        android:switchMinWidth="60dp"
+                        android:textOff="有"
+                        android:textOn="无" />
+                </LinearLayout>
+
+
                 <ProgressBar
                     android:id="@+id/progressBar"
                     android:layout_width="match_parent"

@@ -1,6 +1,11 @@
 package com.zeus.tec.ui.tracker;
 
+import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.view.View;
+import android.widget.CompoundButton;
+
+import androidx.appcompat.widget.SwitchCompat;
 
 import com.blankj.utilcode.util.ToastUtils;
 import com.zeus.tec.databinding.ActivitySettingBinding;
@@ -31,11 +36,37 @@ public class SettingActivity extends BaseActivity {
             FeedbackUtil.getInstance().doFeedback();
             saveInfo();
         });
+        SwitchCompat switchCompat = binding.oldProtocolSwitch;
+        switchCompat.setOnClickListener(v -> {
+            FeedbackUtil.getInstance().doFeedback();
+            SharedPreferences sharedPreferences = getSharedPreferences("user",MODE_PRIVATE);
+            SharedPreferences.Editor editor = sharedPreferences.edit();
+            if (switchCompat.isChecked()){
+                boolean isOldProtocol=false;
+                editor.putBoolean("Old_Protocol",isOldProtocol);
+            }else {
+                boolean isOldProtocol=true;
+                editor.putBoolean("Old_Protocol",isOldProtocol);
+            }
 
+        });
+        binding.wireOrBleSwitch.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                FeedbackUtil.getInstance().doFeedback();
+                SharedPreferences sharedPreferences = getSharedPreferences("user",MODE_PRIVATE);
+                SharedPreferences.Editor editor = sharedPreferences.edit();
+                editor.putBoolean("isBLE",isChecked);
+                editor.apply();
+            }
+        });
         binding.edtVol.setText(String.valueOf(SystemConfig.getVolThreshHold()));
-
+        SharedPreferences sharedPreferences = getSharedPreferences("user",MODE_PRIVATE);
+        isBLE = sharedPreferences.getBoolean("isBLE",false);
+        binding.wireOrBleSwitch.setChecked(isBLE);
     }
 
+    private boolean isBLE = false;
     private void saveInfo() {
         float vol = 0;
         try {

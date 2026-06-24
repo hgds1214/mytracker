@@ -1129,6 +1129,7 @@ public class YcsDataViewActivity extends AppCompatActivity {
             dataSet.setColor(colorAry[tmpprobe.Direct]);
             dataSet.setMode(LineDataSet.Mode.CUBIC_BEZIER);
             dataSet.setLineWidth(1);
+
             lineData.addDataSet(dataSet);
             chart.setData(lineData);
         }

@@ -58,7 +58,6 @@ public class MergeSampleActivity extends AppCompatActivity implements View.OnCli
         super.onCreate(savedInstanceState);
         binding = ActivityMergeSampleBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-
         try {
             View decorView = getWindow().getDecorView();
             decorView.setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
@@ -173,10 +172,8 @@ public class MergeSampleActivity extends AppCompatActivity implements View.OnCli
                                 binding.drilldataMsgListTv.setAdapter(DataMsgAdapater);
                                 currentIndex = MergeCache.DrillPipeList.get(position - 1).IndexTo;
                             }
-
                             @Override
                             public void onNegativeButtonClick() {
-
                             }
                         });
                     } else {
@@ -191,7 +188,6 @@ public class MergeSampleActivity extends AppCompatActivity implements View.OnCli
                                 binding.drilldataMsgListTv.setAdapter(DataMsgAdapater);
                                 currentIndex = MergeCache.DrillPipeList.get(position + 1).IndexTo;
                             }
-
                             @Override
                             public void onNegativeButtonClick() {
                             }

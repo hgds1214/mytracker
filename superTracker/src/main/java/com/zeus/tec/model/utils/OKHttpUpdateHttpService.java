@@ -5,9 +5,9 @@ import androidx.annotation.NonNull;
 import com.blankj.utilcode.util.ToastUtils;
 import com.xuexiang.xupdate._XUpdate;
 import com.xuexiang.xupdate.proxy.IUpdateHttpService;
-import com.zhy.http.okhttp.OkHttpUtils;
-import com.zhy.http.okhttp.callback.FileCallBack;
-import com.zhy.http.okhttp.callback.StringCallback;
+//import com.zhy.http.okhttp.OkHttpUtils;
+//import com.zhy.http.okhttp.callback.FileCallBack;
+//import com.zhy.http.okhttp.callback.StringCallback;
 
 import java.io.File;
 import java.io.IOException;
@@ -34,27 +34,27 @@ public class OKHttpUpdateHttpService implements IUpdateHttpService {
 
     @Override
     public void asyncGet(@NonNull String url, @NonNull Map<String, Object> params, @NonNull Callback callBack) {
-        OkHttpUtils.get()
-                .url(url)
-                .params(transform(params))
-                .build()
-                .execute(new StringCallback() {
-                    @Override
-                    public void onError(Call call, Exception e, int id) {
-                        callBack.onError(e);
-                    }
-                    @Override
-                    public void onResponse(String response, int id) {
-                        String [] versionList = response.split("\n");
-                        String [] newVersion = versionList[versionList.length-1].split(",");
-
-                        if (hasNewVersion(newVersion))
-                        {
-                            callBack.onSuccess(versionList[versionList.length-1]);
-                        }
-                        _XUpdate.setCheckUrlStatus(url,false);
-                    }
-                });
+//        OkHttpUtils.get()
+//                .url(url)
+//                .params(transform(params))
+//                .build()
+//                .execute(new StringCallback() {
+//                    @Override
+//                    public void onError(Call call, Exception e, int id) {
+//                        callBack.onError(e);
+//                    }
+//                    @Override
+//                    public void onResponse(String response, int id) {
+//                        String [] versionList = response.split("\n");
+//                        String [] newVersion = versionList[versionList.length-1].split(",");
+//
+//                        if (hasNewVersion(newVersion))
+//                        {
+//                            callBack.onSuccess(versionList[versionList.length-1]);
+//                        }
+//                        _XUpdate.setCheckUrlStatus(url,false);
+//                    }
+//                });
     }
 
     public boolean hasNewVersion (String [] lastVersion){
@@ -110,36 +110,36 @@ public class OKHttpUpdateHttpService implements IUpdateHttpService {
 
     @Override
     public void download(@NonNull String url, @NonNull String path, @NonNull String fileName, @NonNull DownloadCallback callback) {
-        OkHttpUtils.get()
-                .url(url)
-                .tag(url)
-                .build()
-                .execute(new FileCallBack(path, fileName) {
-                    @Override
-                    public void inProgress(float progress, long total, int id) {
-                        callback.onProgress(progress, total);
-                    }
-                    @Override
-                    public void onError(Call call, Exception e, int id) {
-                        callback.onError(e);
-                    }
-
-                    @Override
-                    public void onResponse(File response, int id) {
-                        callback.onSuccess(response);
-                    }
-
-                    @Override
-                    public void onBefore(Request request, int id) {
-                        super.onBefore(request, id);
-                        callback.onStart();
-                    }
-                });
+//        OkHttpUtils.get()
+//                .url(url)
+//                .tag(url)
+//                .build()
+//                .execute(new FileCallBack(path, fileName) {
+//                    @Override
+//                    public void inProgress(float progress, long total, int id) {
+//                        callback.onProgress(progress, total);
+//                    }
+//                    @Override
+//                    public void onError(Call call, Exception e, int id) {
+//                        callback.onError(e);
+//                    }
+//
+//                    @Override
+//                    public void onResponse(File response, int id) {
+//                        callback.onSuccess(response);
+//                    }
+//
+//                    @Override
+//                    public void onBefore(Request request, int id) {
+//                        super.onBefore(request, id);
+//                        callback.onStart();
+//                    }
+//                });
     }
 
     @Override
     public void cancelDownload(@NonNull String url) {
-        OkHttpUtils.getInstance().cancelTag(url);
+      //  OkHttpUtils.getInstance().cancelTag(url);
 
     }
 }

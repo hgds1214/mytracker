@@ -25,11 +25,11 @@ public class MesseagWindows  {
                 .show();
     }
 
-    public static void showMaoganMessageBox(Context context, String title, String message, DialogCallback callback) {
+    public static void showMaoganMessageBox(Context context, String title, String message, DialogCallback callback)
+    {
         androidx.appcompat.app.AlertDialog.Builder builder = new AlertDialog.Builder(context);
         input = new EditText(context);
         input.setHint("请输入流水号");
-//        builder.setView(input);
         builder.setTitle(title)
                 .setMessage(message)
                 .setView(input)
@@ -37,6 +37,4 @@ public class MesseagWindows  {
                 .setNegativeButton("取消", (dialog, which) -> callback.onNegativeButtonClick())
                 .show();
     }
-
-
 }

@@ -14,6 +14,7 @@ import java.net.DatagramSocket;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 
@@ -53,6 +54,78 @@ public class YcsSendBean {
             order = new ReceiveBean(sign, this.OutTime, Name);
             byte[] tmp = new byte[index];
             //Buffer.BlockCopy(buffer, 0, tmp, 0, index);
+            System.arraycopy(buffer,0,tmp,0,index);
+            order.Data = tmp;
+        }
+        catch (Exception ex)
+        {
+            order = null;
+        }
+        return order;
+    }
+
+    public ReceiveBean GetChData (byte code,byte amp,float fs){
+        ReceiveBean order = null;
+        index = 0;
+        try
+        {
+            long sum = 0;
+            byte head = 0x7E;
+            buffer[index] = head;
+            index++;
+            short order_length = 1 + 1+1+4;
+            byte[] length = ByteBuffer.allocate(2).putShort(order_length).array();
+            EncodeInput(length[0]);
+            EncodeInput(length[1]);
+            byte sign = 0x61;
+            sum += EncodeInput(sign);
+            sum += EncodeInput(code);
+            sum += EncodeInput(amp);
+            byte [] fs_buffer = ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN).putFloat(fs).array();
+            sum += EncodeInput(fs_buffer[0]);
+            sum += EncodeInput(fs_buffer[1]);
+            sum += EncodeInput(fs_buffer[2]);
+            sum += EncodeInput(fs_buffer[3]);
+            byte check = (byte)(sum);
+            EncodeInput(check);
+            String Name = "";
+            order = new ReceiveBean(sign, this.OutTime, Name);
+            byte[] tmp = new byte[index];
+            System.arraycopy(buffer,0,tmp,0,index);
+            order.Data = tmp;
+        }
+        catch (Exception ex)
+        {
+            order = null;
+        }
+        return order;
+    }
+
+    public ReceiveBean SendWaveTest (byte code,byte sendFs,short waveNumber){
+        ReceiveBean order = null;
+        index = 0;
+        try
+        {
+            long sum = 0;
+            byte head = 0x7E;
+            buffer[index] = head;
+            index++;
+            short order_length = 1 + 1+1+2;
+            byte[] length = ByteBuffer.allocate(2).putShort(order_length).array();
+            byte[] waveNumbers = ByteBuffer.allocate(2).putShort(waveNumber).order(ByteOrder.LITTLE_ENDIAN).array();
+            EncodeInput(length[0]);
+            EncodeInput(length[1]);
+            byte sign = 0x6c;
+            sum += EncodeInput(sign);
+            sum += EncodeInput(code);
+            sum += EncodeInput(sendFs);
+            sum += EncodeInput(waveNumbers[1]);
+            sum += EncodeInput(waveNumbers[0]);
+            byte check = (byte)(sum);
+            EncodeInput(check);
+            String Name = "";
+            order = new ReceiveBean(sign, this.OutTime, Name);
+            byte[] tmp = new byte[index];
             System.arraycopy(buffer,0,tmp,0,index);
             order.Data = tmp;
         }
@@ -222,6 +295,7 @@ public class YcsSendBean {
                             success = false;
                             ReceiveBean tmp = cache.DeviceOper;
                             cache.DeviceOper = null;
+                            ToastUtils.showLong(ex.getMessage());
                         }
                         finally
                         {
@@ -666,7 +740,6 @@ public class YcsSendBean {
             order = null;
         }
         return order;
-
     }
 
 

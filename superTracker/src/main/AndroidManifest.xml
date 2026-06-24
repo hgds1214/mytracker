@@ -4,6 +4,7 @@
     package="com.zeus.tec">
 
     <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
     <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
@@ -13,19 +14,17 @@
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
-        android:maxSdkVersion="32"/> <!-- Required to run keep-alive service when targeting API 28 or higher -->
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.VIBRATE" /> <!-- 应用使用蓝牙的权限 -->
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" /> <!-- Required to run keep-alive service when targeting API 28 or higher -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" /> <!-- 应用使用蓝牙的权限 -->
     <uses-permission android:name="android.permission.BLUETOOTH" /> <!-- 启动设备发现或操作蓝牙设置的权限 -->
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
-    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO"/>
-    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO"/>
-
-
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
     <!--
  true 表示手机必须支持BLE，否则无法安装！
 	这里设为false, 运行后在Activity中检查
@@ -44,26 +43,58 @@
         android:theme="@style/AppTheme.NoActionBar"
         tools:ignore="AllowBackup,GoogleAppIndexingWarning">
         <activity
-            android:name=".ui.tracker.VirtualCollectActivity"
-            android:theme="@style/Theme.ZeusTec"
+            android:name=".ui.dpld.DpldDataBrowserActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.dpld.DpldDataviewActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.dpld.DpldProjectActivity"
+            android:configChanges="orientation|screenSize"
+            android:exported="false" />
+        <activity
+            android:name=".ui.dpld.GXA4002ConfigActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.dpld.DpldDataCollectActivity"
+            android:configChanges="orientation|screenSize"
+            android:exported="false" />
+        <activity
+            android:name=".ui.dpld.DpldMainActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.ycs.YcsMATestActivity"
             android:exported="false">
             <meta-data
                 android:name="android.app.lib_name"
                 android:value="" />
         </activity>
-
         <activity
-            android:name=".ui.ycs.YcsMergeDataActivity"
-            android:exported="false"
-            android:label="@string/title_activity_ycs_merge_data"
-            android:screenOrientation="landscape"
-           >
-<!--            android:theme="@style/AppTheme.NoActionBar">-->
+            android:name=".ui.WaterQualityAnalyzer.WaterqualityAnalyzer_Activity"
+            android:exported="false">
             <meta-data
                 android:name="android.app.lib_name"
                 android:value="" />
         </activity>
+        <activity
+            android:name=".ui.tracker.VirtualCollectActivity"
+            android:exported="false"
+            android:theme="@style/Theme.ZeusTec">
+            <meta-data
+                android:name="android.app.lib_name"
+                android:value="" />
+        </activity>
+        <activity
+            android:name=".ui.ycs.YcsMergeDataActivity"
+            android:exported="false"
+            android:label="@string/title_activity_ycs_merge_data"
+            android:screenOrientation="landscape">
 
+            <!-- android:theme="@style/AppTheme.NoActionBar"> -->
+            <meta-data
+                android:name="android.app.lib_name"
+                android:value="" />
+        </activity>
         <activity
             android:name=".ui.ycs.YcsSettingActivity"
             android:exported="false">
@@ -115,7 +146,7 @@
                 android:value="" />
         </activity>
         <activity
-            android:name="com.zeus.tec.ui.test.zkds.EncoderWorkingActivity"
+            android:name=".ui.test.zkds.EncoderWorkingActivity"
             android:exported="false"
             android:screenOrientation="portrait">
             <meta-data
@@ -160,7 +191,7 @@
                 android:value="" />
         </activity>
         <activity
-            android:name="com.zeus.tec.ui.directionfinder.directionfinderDataDetailActivity"
+            android:name=".ui.directionfinder.directionfinderDataDetailActivity"
             android:exported="false"
             android:screenOrientation="portrait">
             <meta-data
@@ -168,7 +199,7 @@
                 android:value="" />
         </activity>
         <activity
-            android:name="com.zeus.tec.ui.directionfinder.directionfinderDataViewActivity"
+            android:name=".ui.directionfinder.directionfinderDataViewActivity"
             android:exported="false"
             android:screenOrientation="portrait">
             <meta-data
@@ -176,7 +207,7 @@
                 android:value="" />
         </activity>
         <activity
-            android:name="com.zeus.tec.ui.directionfinder.directionDrillInfoActivity"
+            android:name=".ui.directionfinder.directionDrillInfoActivity"
             android:exported="false"
             android:screenOrientation="portrait">
             <meta-data
@@ -184,7 +215,7 @@
                 android:value="" />
         </activity>
         <activity
-            android:name="com.zeus.tec.ui.directionfinder.directionProjectInfoActivity"
+            android:name=".ui.directionfinder.directionProjectInfoActivity"
             android:exported="false"
             android:screenOrientation="portrait">
             <meta-data
@@ -192,7 +223,7 @@
                 android:value="" />
         </activity>
         <activity
-            android:name="com.zeus.tec.ui.directionfinder.directionfinderDataCollectActivity"
+            android:name=".ui.directionfinder.directionfinderDataCollectActivity"
             android:exported="false"
             android:screenOrientation="portrait">
             <meta-data
@@ -200,7 +231,7 @@
                 android:value="" />
         </activity>
         <activity
-            android:name="com.zeus.tec.ui.directionfinder.directionfinderActivity"
+            android:name=".ui.directionfinder.directionfinderActivity"
             android:exported="false"
             android:screenOrientation="portrait">
             <meta-data

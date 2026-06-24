@@ -31,7 +31,9 @@ import com.blankj.utilcode.util.PermissionUtils;
 import com.blankj.utilcode.util.ToastUtils;
 import com.zeus.tec.R;
 import com.zeus.tec.model.leida.main.MainCache;
+import com.zeus.tec.ui.WaterQualityAnalyzer.WaterqualityAnalyzer_Activity;
 import com.zeus.tec.ui.directionfinder.directionfinderActivity;
+import com.zeus.tec.ui.dpld.DpldMainActivity;
 import com.zeus.tec.ui.maoganDataUpload.MaoganMainActivity;
 import com.zeus.tec.ui.test.zkds.EncoderWorkingActivity;
 import com.zeus.tec.ui.tracker.TrackerMainActivity;
@@ -67,6 +69,8 @@ public class HomeActivity extends AppCompatActivity {
         findViewById(R.id.rl_Directionfinder).setOnClickListener(View -> clickDirectionfinder());
         findViewById(R.id.rl_EncoderWorking).setOnClickListener(View -> clickEncoderWorking());
         findViewById(R.id.rl_Ycs).setOnClickListener(v -> ycsClick());
+        findViewById(R.id.rl_water_analysis).setOnClickListener(v->gotoWaterAnalysis());
+        findViewById(R.id.rl_Dpld).setOnClickListener(view -> gotoActivity(DpldMainActivity.class));
         initView();
         getPermission();
 
@@ -81,7 +85,7 @@ public class HomeActivity extends AppCompatActivity {
         findViewById(R.id.rl_Maogan).setOnClickListener(v -> {
             FeedbackUtil.getInstance().doFeedback();//设置音频资源
             if (PermissionUtils.isGranted(Manifest.permission.READ_MEDIA_AUDIO)) {
-                //gotoDirectionfinder();
+
                 startActivity(new Intent(HomeActivity.this, MaoganMainActivity.class));
                 return;
             }
@@ -186,6 +190,8 @@ public class HomeActivity extends AppCompatActivity {
     boolean trackerIsShow;
     boolean MaoganIsShow;
     boolean YcsIsShow;
+    boolean WaterAnalysisIsShow;
+    boolean DpldIsShow;
 
     private void initView() {
         //获取SharedPreferences对象
@@ -196,6 +202,9 @@ public class HomeActivity extends AppCompatActivity {
         trackerIsShow = sharedPreferences.getBoolean("tracker_tog", false);
         MaoganIsShow = sharedPreferences.getBoolean("Maogan_tog", false);
         YcsIsShow = sharedPreferences.getBoolean("Ycs_tog", false);
+        WaterAnalysisIsShow = sharedPreferences.getBoolean("WaterAnalysis_tog",false);
+        DpldIsShow = sharedPreferences.getBoolean("Dpld_tog",false);
+
         if (!wirelessIsShow) {
             findViewById(R.id.rl_EncoderWorking).setVisibility(View.GONE);
         } else {
@@ -226,6 +235,16 @@ public class HomeActivity extends AppCompatActivity {
         } else {
             findViewById(R.id.rl_Ycs).setVisibility(View.VISIBLE);
         }
+        if (!DpldIsShow) {
+            findViewById(R.id.rl_Dpld).setVisibility(View.GONE);
+        } else {
+            findViewById(R.id.rl_Dpld).setVisibility(View.VISIBLE);
+        }
+        if (!WaterAnalysisIsShow) {
+            findViewById(R.id.rl_water_analysis).setVisibility(View.GONE);
+        } else {
+            findViewById(R.id.rl_water_analysis).setVisibility(View.VISIBLE);
+        }
     }
 
     private void showCustomDialog() {
@@ -238,9 +257,9 @@ public class HomeActivity extends AppCompatActivity {
             ToggleButton tracker_tog = dialogView.findViewById(R.id.tracker_tog);
             ToggleButton ycs_tog = dialogView.findViewById(R.id.Ycs_tog);
             ToggleButton Maogan_tog = dialogView.findViewById(R.id.Maogan_tog);
-
+            ToggleButton WaterAnalysis_tog = dialogView.findViewById(R.id.WaterAnalysis_tog);
+            ToggleButton Dpld_tog = dialogView.findViewById(R.id.Dpld_tog);
             Button exit_btn = dialogView.findViewById(R.id.exit_btn);
-
             AlertDialog customDialog = new AlertDialog.Builder(this)
                     .setView(dialogView)
                     .create();
@@ -250,6 +269,8 @@ public class HomeActivity extends AppCompatActivity {
             tracker_tog.setChecked(trackerIsShow);
             Maogan_tog.setChecked(MaoganIsShow);
             ycs_tog.setChecked(YcsIsShow);
+            Dpld_tog.setChecked(DpldIsShow);
+            WaterAnalysis_tog.setChecked(WaterAnalysisIsShow);
             exit_btn.setOnClickListener(v -> {
                 FeedbackUtil.getInstance().doFeedback();
                 SharedPreferences sharedPreferences = getSharedPreferences("user", MODE_PRIVATE);
@@ -262,6 +283,8 @@ public class HomeActivity extends AppCompatActivity {
                 editor.putBoolean("tracker_tog", tracker_tog.isChecked());
                 editor.putBoolean("Maogan_tog", Maogan_tog.isChecked());
                 editor.putBoolean("Ycs_tog", ycs_tog.isChecked());
+                editor.putBoolean("Dpld_tog", Dpld_tog.isChecked());
+                editor.putBoolean("WaterAnalysis_tog", WaterAnalysis_tog.isChecked());
                 // 提交数据
                 editor.commit();
                 initView();
@@ -275,6 +298,17 @@ public class HomeActivity extends AppCompatActivity {
 
     private int clickNumb = 0;
 
+    private void  gotoWaterAnalysis (){
+        FeedbackUtil.getInstance().doFeedback();//设置音频资源
+
+        startActivity((new Intent(HomeActivity.this, WaterqualityAnalyzer_Activity.class)));
+        return;
+    }
+
+    private void gotoActivity(Class targetActivity){
+        FeedbackUtil.getInstance().doFeedback();//设置音频资源
+        startActivity((new Intent(HomeActivity.this, targetActivity)));
+    }
     // region leida
     private void clickTrackerLeiDa() {
         FeedbackUtil.getInstance().doFeedback();//设置音频资源

@@ -173,13 +173,13 @@ public class LeidaDataveiewActivity extends AppCompatActivity {
             int num5 = MergeCache.TimeMatching(MergeCache.DrillPipeList,MergeCache.probePointList);
             if (num5 >0) {
                 get_trackData_head(info);
-                MergeCache.track_data_path = info.dataPath.replace(".trd","gjy")+".trd";
+                MergeCache.track_data_path = info.dataPath.replace(".trd","gjy")+".dat";
                 int result =  MergeCache.OrganizeList(MergeCache.DrillPipeList,MergeCache.probePointList,MergeCache.PipeLength,MergeCache.SpaceSapmle,0);
             }
             else
             {
                 get_trackData_head(info);
-                MergeCache.track_data_path = info.dataPath.replace(".trd","gjy")+".trd";
+                MergeCache.track_data_path = info.dataPath.replace(".trd","gjy")+".dat";
                 int result =  MergeCache.OrganizeList(MergeCache.DrillPipeList,MergeCache.probePointList,MergeCache.PipeLength,MergeCache.SpaceSapmle,0);
             }
             save_trackData(MergeCache.track_data_path);
@@ -226,7 +226,7 @@ public class LeidaDataveiewActivity extends AppCompatActivity {
             int num5 = MergeCache.TimeMatching(MergeCache.DrillPipeList,MergeCache.probePointList);
             if (num5 >0) {
                 get_trackData_head(info);
-                MergeCache.track_data_path = info.dataPath.replace(".trd","gjy")+".trd";
+                MergeCache.track_data_path = info.dataPath.replace(".trd","gjy")+".dat";
                 int result =  MergeCache.OrganizeList(MergeCache.DrillPipeList,MergeCache.probePointList,MergeCache.PipeLength,MergeCache.SpaceSapmle,0);
                 Intent intent = new Intent(LeidaDataveiewActivity.this,MergeSampleActivity.class);
                 intent.putExtra("INT_KEY", MergeCache.Merge_Fail);
@@ -234,7 +234,7 @@ public class LeidaDataveiewActivity extends AppCompatActivity {
             }
             else {
                 get_trackData_head(info);
-                MergeCache.track_data_path = info.dataPath.replace(".trd","gjy")+".trd";
+                MergeCache.track_data_path = info.dataPath.replace(".trd","gjy")+".dat";
                 int result =  MergeCache.OrganizeList(MergeCache.DrillPipeList,MergeCache.probePointList,MergeCache.PipeLength,MergeCache.SpaceSapmle,0);
                 Intent intent = new Intent(LeidaDataveiewActivity.this,MergeSampleActivity.class);
                 intent.putExtra("INT_KEY", MergeCache.Merge_Success);
@@ -244,6 +244,7 @@ public class LeidaDataveiewActivity extends AppCompatActivity {
             ToastUtils.showLong(exception.getMessage());
         }
     }
+
     private byte[] convertByte(short num1) {
         ByteBuffer byteBuffer = ByteBuffer.allocate(2);
         byteBuffer.putShort(num1);
@@ -358,7 +359,7 @@ public class LeidaDataveiewActivity extends AppCompatActivity {
             byte[] time = new byte[8];
             byte [] angle = new byte[4];
             ProbePoint item =  null;
-            int num5 = ((int) (bis.available() )) / (20 + (SampleCount * 4));
+            int num5 = ((int)(bis.available() )) / (20 + (SampleCount * 4));
             // 使用一个 ByteBuffer 来转换字节为 float
             ByteBuffer byteBuffer = ByteBuffer.allocate(4);
             byteBuffer.order(ByteOrder.LITTLE_ENDIAN);
@@ -377,7 +378,9 @@ public class LeidaDataveiewActivity extends AppCompatActivity {
                 );
                 item.Roll = readSingle(bis,angle);
                 item.Pitch = readSingle(bis,angle);
-                item.Heading = readSingle(bis,angle)>=0?readSingle(bis,angle): readSingle(bis,angle)+360.0f;
+               // item.Heading = readSingle(bis,angle)>=0?readSingle(bis,angle): readSingle(bis,angle)+360.0f;
+                float ftmp = readSingle(bis,angle);
+                item.Heading = ftmp>=0?ftmp: ftmp+360.0f;
               //  bis.read(buffer);
                 byte [] tmpbuffer = new byte[4];
                 long twoTimeMillis = System.currentTimeMillis();

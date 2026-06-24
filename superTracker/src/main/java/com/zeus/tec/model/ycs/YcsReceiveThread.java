@@ -50,7 +50,6 @@ public class YcsReceiveThread {
             }
             finally
             {
-
             }
         }
         No = 0;
@@ -427,6 +426,16 @@ public class YcsReceiveThread {
                                     System.arraycopy(property.data, begin, data, 0, DataLength);
                                     cache.DeviceOper.Set(data);
                                 }
+                            }
+                            else if (Sign == (byte) 0x61){
+                               int DataLength = 3*512*2;
+                               int begin = 2;
+                               int length = property.data_length-begin;
+                               if (length==DataLength){
+                                   byte[] data = new byte[DataLength];
+                                   System.arraycopy(property.data,begin,data,0,DataLength);
+                                   cache.DeviceOper.Set(data);
+                               }
                             }
                         }
                     }

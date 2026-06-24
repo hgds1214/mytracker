@@ -150,6 +150,7 @@ public class YcsDataCollectActivity extends AppCompatActivity implements View.On
         binding.tvDownload.setOnClickListener(this);
         binding.tvDelete.setOnClickListener(this);
         binding.ivBack.setOnClickListener(this);
+        binding.maTestBtn.setOnClickListener(this);
     }
 
     private void step_1() {
@@ -229,6 +230,21 @@ public class YcsDataCollectActivity extends AppCompatActivity implements View.On
                     toastUtils.show("刷新成功");
                 });
                 th.start();
+                break;
+            }
+            case R.id.ma_test_btn:{
+                MesseagWindows.showMessageBox(context1, "煤安测试", "是否进入煤安测试", new DialogCallback() {
+                    @Override
+                    public void onPositiveButtonClick() {
+                        Intent intent = new Intent(YcsDataCollectActivity.this, YcsMATestActivity.class);
+                        startActivity(intent);
+                    }
+
+                    @Override
+                    public void onNegativeButtonClick() {
+
+                    }
+                });
                 break;
             }
             case R.id.start_button: {

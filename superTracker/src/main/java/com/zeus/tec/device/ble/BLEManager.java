@@ -230,7 +230,6 @@ public class BLEManager {
             if (result == null)
                 return;
             BluetoothDevice bluetoothDevice = result.getDevice();
-           // if (ActivityCompat.checkSelfPermission(mContext, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
                 if (bluetoothDevice.getName() != null) {
                     Log.d(TAG, bluetoothDevice.getName() + "-->" + bluetoothDevice.getAddress());
                 } else {
@@ -244,8 +243,6 @@ public class BLEManager {
                 if (onDeviceSearchListener != null) {
                     onDeviceSearchListener.onDeviceFound(bleDevice);  //扫描到设备回调
                 }
-
-          //  }
         }//
     };
 
@@ -267,17 +264,14 @@ public class BLEManager {
     @SuppressLint("MissingPermission")
     public void stopDiscoveryDevice() {
         mHandler.removeCallbacks(stopScanRunnable);
-
         if (bluetooth4Adapter == null) {
             Log.e(TAG, "stopDiscoveryDevice-->bluetooth4Adapter == null");
             return;
         }
-
         if (leScanCallback == null) {
             Log.e(TAG, "stopDiscoveryDevice-->leScanCallback == null");
             return;
         }
-
         Log.d(TAG, "停止扫描设备");
         bluetooth4Adapter.stopLeScan(leScanCallback);
     }
@@ -738,6 +732,21 @@ public class BLEManager {
         }
         //byte [] test = TypeConversion.hexString2Bytes(msg);
         boolean b = writeCharacteristic.setValue(TypeConversion.hexString2Bytes(msg));
+        Log.d(TAG, "写特征设置值结果：" + b);
+        return mBluetoothGatt.writeCharacteristic(writeCharacteristic);
+    }
+    public boolean sendMessage(byte [] frame) {
+        if (writeCharacteristic == null) {
+            //  Log.e(TAG, "sendMessage(byte[])-->writeGattCharacteristic == null");
+            return false;
+        }
+
+        if (mBluetoothGatt == null) {
+            //  Log.e(TAG, "sendMessage(byte[])-->mBluetoothGatt == null");
+            return false;
+        }
+        //byte [] test = TypeConversion.hexString2Bytes(msg);
+        boolean b = writeCharacteristic.setValue(frame);
         Log.d(TAG, "写特征设置值结果：" + b);
         return mBluetoothGatt.writeCharacteristic(writeCharacteristic);
     }

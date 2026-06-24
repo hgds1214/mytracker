@@ -41,7 +41,7 @@ public class ReceiveBean {
             {
                 if(!Status)
                 {
-                    condition.await(500,TimeUnit.MILLISECONDS);
+                    condition.await(2000,TimeUnit.MILLISECONDS);
                 }
             }
             catch (Exception ex)
