@@ -88,9 +88,7 @@ public class SegmentAmplifier {
             }
             double y = dataEntry.get(i).getY()*gains[segmentIndex];
             entryList.add(new Entry(i,(float)y+max ));
-           // dataEntry.get(i).setY((float)(dataEntry.get(i).getY()*gains[segmentIndex]));
         }
-
         return entryList;
     }
 }

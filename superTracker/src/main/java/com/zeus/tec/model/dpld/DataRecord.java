@@ -8,6 +8,9 @@ public class DataRecord {
     public String rawDataPath;
     public String projectInfoPath;
 
+    public String rootPath;
+
+
     public long rawDataSize;
     public long lastModified;
 

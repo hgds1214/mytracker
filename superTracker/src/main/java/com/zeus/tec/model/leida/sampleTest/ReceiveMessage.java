@@ -11,6 +11,7 @@ import androidx.annotation.NonNull;
 
 import com.zeus.tec.model.leida.sampleTest.DataCache;
 import com.zeus.tec.model.leida.sampleTest.PackageBean;
+import com.zeus.tec.ui.GPR.util.SampleQueueManager;
 import com.zeus.tec.ui.leida.util.ConvertCode;
 
 import java.net.DatagramPacket;
@@ -207,7 +208,7 @@ public class ReceiveMessage {
                                         property.check_length = 0;
                                     }
                                 }
-                                else if (property.data_length < property.data_total_length)
+                                else if  (property.data_length < property.data_total_length)
                                 {
                                     property.data[property.data_length] = tmp;
                                     property.data_length++;
@@ -327,7 +328,6 @@ public class ReceiveMessage {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                             LocalDateTime dateTime = LocalDateTime.now();
                         }
-
                         long time = System.currentTimeMillis();
                         cache.LastTime = time;
                     }
@@ -387,8 +387,10 @@ public class ReceiveMessage {
                     }
                     bean.Max = max;
                     bean.Min = min;
-                    if (cache.SampleQue != null)
-                        cache.SampleQue.add(bean);
+
+//                    if (cache.SampleQue != null)
+//                        cache.SampleQue.add(bean);
+                    sampleManager.push(bean);
                     //接收数据回调
                     if (startconunt > 3){
                         onleidaLister.onReciveData();
@@ -398,7 +400,7 @@ public class ReceiveMessage {
                     startconunt++;
                     cache.LastTime = System.currentTimeMillis();
                      Message1 message = new Message1();
-                    byte[] data = message.SampleReceiveOrder((byte) 1, (short) 1, No);
+                    byte[] data = message.SampleReceiveOrder((byte)1,(short)1, No);
                     cache.send.Send(data);
                 }
             }
@@ -412,4 +414,5 @@ public class ReceiveMessage {
             property.Clear();
         }
     }
+    SampleQueueManager sampleManager=SampleQueueManager.getInstance();
 }

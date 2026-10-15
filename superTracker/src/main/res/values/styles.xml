@@ -76,5 +76,236 @@
         <item name="android:textStyle">bold</item>
         <item name="android:background">@drawable/bg_button_red_small</item>
     </style>
+    <style name="SettingLabel">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">5dp</item>
+        <item name="android:layout_marginBottom">5dp</item>
+        <item name="android:textColor">#344054</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
 
+    <style name="SettingEditText">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">46dp</item>
+        <item name="android:background">@drawable/bg_edit_text</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">#172033</item>
+        <item name="android:textColorHint">#9AA6B2</item>
+        <item name="android:paddingLeft">10dp</item>
+        <item name="android:paddingRight">10dp</item>
+    </style>
+
+    <style name="IndustrialHeaderTitle">
+        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:textSize">21sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="IndustrialHeaderSubTitle">
+        <item name="android:textColor">#B9C6D8</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="IndustrialSectionTitle">
+        <item name="android:textColor">#172033</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="IndustrialLabel">
+        <item name="android:textColor">#344054</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="IndustrialHintText">
+        <item name="android:textColor">#7A8699</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <style name="IndustrialEditText">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:background">@drawable/bg_industrial_input_selector</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">#172033</item>
+        <item name="android:textColorHint">#9AA6B2</item>
+        <item name="android:paddingLeft">12dp</item>
+        <item name="android:paddingRight">12dp</item>
+    </style>
+
+    <style name="IndustrialButton">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">52dp</item>
+        <item name="android:background">@drawable/bg_industrial_button_primary</item>
+        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+<!--Gpr雷达-->
+    <style name="TopMenuButton"
+        parent="Widget.MaterialComponents.Button.OutlinedButton">
+        <item name="android:layout_width">
+            110dp
+        </item>
+
+        <item name="android:layout_height">
+            35dp
+        </item>
+
+        <item name="android:textSize">
+            15sp
+        </item>
+
+
+        <item name="android:textColor">
+            #303030
+        </item>
+
+
+        <item name="strokeColor">
+            #CCCCCC
+        </item>
+
+
+        <item name="cornerRadius">
+            6dp
+        </item>
+
+    </style>
+    <style name="GprTopButton">
+        <item name="android:layout_width">90dp</item>
+        <item name="android:layout_height">30dp</item>
+
+        <item name="android:layout_marginEnd">2dp</item>
+
+        <item name="android:background">@drawable/bg_gpr_top_button</item>
+
+        <item name="android:textColor">@color/gpr_top_button_text</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">false</item>
+
+        <item name="android:gravity">center</item>
+        <item name="android:paddingStart">0dp</item>
+        <item name="android:paddingEnd">1dp</item>
+
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
+    </style>
+
+    <style name="GprSettingButton">
+        <item name="android:layout_width">100dp</item>
+        <item name="android:layout_height">30dp</item>
+
+        <item name="android:background">@drawable/bg_gpr_setting_button</item>
+
+        <item name="android:textColor">#38424A</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">false</item>
+
+        <item name="android:gravity">center</item>
+
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
+    </style>
+<!--    侧边栏-->
+    <style name="GprSettingCard">
+        <item name="android:layout_width">
+            match_parent
+        </item>
+        <item name="android:layout_height">
+            wrap_content
+        </item>
+        <item name="android:layout_marginBottom">
+            0dp
+        </item>
+        <item name="android:padding">
+            1dp
+        </item>
+        <item name="android:orientation">
+            vertical
+        </item>
+        <item name="android:background">
+            @drawable/bg_white
+        </item>
+
+
+    </style>
+
+
+    <style name="GprSettingTitle">
+
+        <item name="android:layout_width">
+            match_parent
+        </item>
+
+        <item name="android:layout_height">
+            25dp
+        </item>
+
+        <item name="android:textSize">
+            15sp
+        </item>
+
+        <item name="android:textColor">
+            #455A64
+        </item>
+
+    </style>
+
+
+
+    <style name="GprSpinner">
+
+        <item name="android:layout_width">
+            match_parent
+        </item>
+
+        <item name="android:layout_height">
+            30dp
+        </item>
+        <item name="background">
+            @drawable/spinner_drawable
+        </item>
+
+    </style>
+
+
+
+    <style name="GprValueText">
+
+
+        <item name="android:layout_width">
+            match_parent
+        </item>
+
+
+        <item name="android:layout_height">
+            25dp
+        </item>
+
+
+        <item name="android:gravity">
+            center_vertical
+        </item>
+
+
+        <item name="android:textSize">
+            15sp
+        </item>
+
+
+        <item name="android:textColor">
+            #1976D2
+        </item>
+
+
+    </style>
 </resources>

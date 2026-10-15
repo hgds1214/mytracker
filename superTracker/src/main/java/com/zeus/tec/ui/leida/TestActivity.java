@@ -145,7 +145,6 @@ public class TestActivity extends Fragment  {
     DrawSampleThread drawSampleThread ;
 
 
-
     public  void  getDeviceStatus (){
         Thread TgetdeviceStatus = new Thread(() -> {
 

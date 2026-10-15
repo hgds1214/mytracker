@@ -145,7 +145,7 @@ public class GpsLocationHelper {
     /**
      * 获取上一次定位结果
      */
-    private Location getLastKnownLocation() {
+    public Location getLastKnownLocation() {
         if (!hasLocationPermission()) {
             return null;
         }

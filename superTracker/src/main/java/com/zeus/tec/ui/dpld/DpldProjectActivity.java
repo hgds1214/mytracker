@@ -92,43 +92,58 @@ public class DpldProjectActivity extends BaseActivity {
         });
         binding.tvNext.setOnClickListener(view -> {
             String project = binding.edtProject.getText().toString();
-            if (TextHelper.isInvalidTextAndShowWarn(project, "项目名称")) {
-                return;
-            }
+//            if (TextHelper.isInvalidTextAndShowWarn(project, "项目名称")) {
+//                return;
+//            }
             if (project=="") {
                 ToastUtils.showLong("项目名称不能为空");
                 return;
             }
             String drillHoleId = binding.edtDrillHoleId.getText().toString();
-            if (TextHelper.isInvalidTextAndShowWarn(drillHoleId, "钻孔编号")) {
-                return;
-            }
+//            if (TextHelper.isInvalidTextAndShowWarn(drillHoleId, "钻孔编号")) {
+//                return;
+//            }
             String lotNumber = binding.edtLotNumber.getText().toString();
-            if (TextHelper.isInvalidTextAndShowWarn(lotNumber, "标段编号")) {
-                return;
-            }
+//            if (TextHelper.isInvalidTextAndShowWarn(lotNumber, "标段编号")) {
+//                return;
+//            }
             String detector = binding.edtDetector.getText().toString();
             if (TextHelper.isInvalidTextAndShowWarn(detector, "检测人员")) {
                 return;
             }
             String groundHeightStr = binding.edtGroundHeight.getText().toString();
             if (TextUtils.isEmpty(groundHeightStr)) {
-                ToastUtils.showLong("动态阈值不能为空");
+                ToastUtils.showLong("立杆深度不能为空");
                 return;
             }
             float groundHeight = Float.parseFloat(groundHeightStr);
-            if (groundHeight < 0 || groundHeight > 0xffff) {
-                ToastUtils.showLong("地面高度只能是0到"+0xffff+"之间");
+            if (groundHeight < -100 || groundHeight > 0xffff) {
+                ToastUtils.showLong("立杆深度只能是-100到"+0xffff+"之间");
                 return;
             }
+            String strCoringTubeLength = binding.edtCoringTubeLength.getText().toString();
+            if (TextUtils.isEmpty(strCoringTubeLength)) {
+                ToastUtils.showLong("取芯管长度不能为空");
+                return;
+            }
+            float coringTubeLength = Float.parseFloat(strCoringTubeLength);
+            if (coringTubeLength < 0 || coringTubeLength > 0xffff) {
+                ToastUtils.showLong("取芯管长度只能是0到"+0xffff+"之间");
+                return;
+            }
+
             String drillDesignDepthStr = binding.edtDrillDesignDepth.getText().toString();
             if (TextUtils.isEmpty(drillDesignDepthStr)) {
                 ToastUtils.showLong("钻杆长度(CM)不能为空");
                 return;
             }
             float drillDesignDepth = Float.parseFloat(drillDesignDepthStr);
-            if (groundHeight < 0 || groundHeight > 0xffff) {
-                ToastUtils.showLong("地面高度只能是0到"+0xffff+"之间");
+            if (drillDesignDepth < 0 || drillDesignDepth > 0xffff) {
+                ToastUtils.showLong("钻杆设计长度只能是0到"+0xffff+"之间");
+                return;
+            }
+            if (uri == null) {
+                ToastUtils.showLong("现场照片不能为空");
                 return;
             }
             if (isShowLoading()) return;
@@ -160,9 +175,11 @@ public class DpldProjectActivity extends BaseActivity {
                         DpldProjectInfo dpldProjectInfo = new DpldProjectInfo();
                         dpldProjectInfo.projectName = project;
                         dpldProjectInfo.lotNumber = lotNumber;
+                        dpldProjectInfo.drillHoleId = drillHoleId;
                         dpldProjectInfo.detector = detector;
                         dpldProjectInfo.groundHeightStr = groundHeight;
                         dpldProjectInfo.drillDesignDepth = drillDesignDepth;
+                        dpldProjectInfo.coringTubeLength = coringTubeLength;
                         dpldProjectInfo.detectTime = time;
                         dpldProjectInfo.livePicture = filePath;
                         return dpldProjectInfo;
@@ -189,8 +206,9 @@ public class DpldProjectActivity extends BaseActivity {
             });
 
         });
-
-
+        if(!FileUtils.createOrExistsDir(PathUtils.getExternalAppFilesPath()+ File.separator+ "picData")){
+            ToastUtils.showLong("图片文件夹创建失败!");
+        }
     }
 
     DpldCache dpldCache = DpldCache.newInstance();
@@ -203,6 +221,7 @@ public class DpldProjectActivity extends BaseActivity {
             binding.edtDetector.setText(projectInfo.detector);
             binding.edtGroundHeight.setText(String.valueOf(projectInfo.groundHeightStr) );
             binding.edtDrillDesignDepth.setText(String.valueOf(projectInfo.drillDesignDepth));
+            binding.edtCoringTubeLength.setText(String.valueOf(projectInfo.coringTubeLength));
         }
     }
     private void getPermission() {

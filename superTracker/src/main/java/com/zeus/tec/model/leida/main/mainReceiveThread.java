@@ -177,7 +177,6 @@ public class mainReceiveThread {
                                         c_short[1] = property.msb[1];
                                         try
                                         {
-                                          //  length = ConvertCode.getint16(c_short[0],c_short[1]);
                                             length = ConvertCode.getint16(c_short,ByteOrder.BIG_ENDIAN);
                                         }
                                         catch (Exception ex)
@@ -224,7 +223,6 @@ public class mainReceiveThread {
                                 long time = System.currentTimeMillis();
                                 ExplainMessage(property);
                                 time = System.currentTimeMillis();
-
                             }
                         }
                     }

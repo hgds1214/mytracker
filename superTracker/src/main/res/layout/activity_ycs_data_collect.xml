@@ -270,7 +270,19 @@
             </LinearLayout>
         </LinearLayout>
 
+        <ProgressBar
+            android:id="@+id/progressBar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginLeft="10dp"
+            android:layout_marginRight="10dp"
+            android:indeterminate="false"
 
+            style="@android:style/Widget.Holo.Light.ProgressBar.Horizontal"
+            android:max="100"
+            android:progress="0"
+            android:visibility="visible" />
         <FrameLayout
             android:id="@+id/flStep"
             android:layout_width="match_parent"
@@ -349,19 +361,7 @@
                         android:layout_gravity="center"
                         />
                 </LinearLayout>
-                <ProgressBar
-                    android:id="@+id/progressBar"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:layout_marginLeft="10dp"
-                    android:layout_marginRight="10dp"
-                    android:indeterminate="false"
 
-                    style="@android:style/Widget.Holo.Light.ProgressBar.Horizontal"
-                    android:max="100"
-                    android:progress="0"
-                    android:visibility="gone" />
 
 
             </LinearLayout>

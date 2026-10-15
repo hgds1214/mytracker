@@ -1,6 +1,7 @@
 package com.zeus.tec.ui.dpld.utils;
 
 import android.os.Build;
+import android.os.FileUtils;
 import android.text.TextUtils;
 
 import org.json.JSONObject;
@@ -11,14 +12,18 @@ import java.nio.file.Files;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import com.blankj.utilcode.util.ToastUtils;
 import com.google.gson.Gson;
 import com.zeus.tec.model.dpld.DataRecord;
 import com.zeus.tec.model.dpld.DpldProjectInfo;
 import com.zeus.tec.model.dpld.GXA4002DaqConfig;
+import com.zeus.tec.model.dpld.ProjectGroup;
+import com.zeus.tec.ui.CMSW.util.CmswCache;
 import com.zeus.tec.ui.leida.util.IOtool;
 
 public class DataBrowserManager {
@@ -79,7 +84,7 @@ public class DataBrowserManager {
 
                     record.rawDataPath = rawFile.getAbsolutePath();
                     record.projectInfoPath = infoFile.getAbsolutePath();
-
+                    record.rootPath = boreholeDir.getAbsolutePath();
                     record.hasRawData = rawFile.exists();
                     record.hasProjectInfo = infoFile.exists();
 
@@ -110,6 +115,37 @@ public class DataBrowserManager {
         return result;
     }
 
+    ///
+    /// 二、将扫描结果按项目分组
+    public static List<ProjectGroup> groupByProject(List<DataRecord> records) {
+
+        Map<String, ProjectGroup> groupMap = new LinkedHashMap<>();
+
+        if (records == null) {
+            return new ArrayList<>();
+        }
+
+        for (DataRecord record : records) {
+
+            String projectName = record.projectName+record.projectInfo.lotNumber;
+
+            if (projectName == null || projectName.trim().isEmpty()) {
+                projectName = "未命名项目";
+            }
+
+            ProjectGroup group = groupMap.get(projectName);
+
+            if (group == null) {
+                group = new ProjectGroup(projectName);
+                groupMap.put(projectName, group);
+            }
+
+            group.getRecords().add(record);
+        }
+
+        return new ArrayList<>(groupMap.values());
+    }
+
 
     private static void parseProjectInfo(DataRecord record, File infoFile) {
         try {
@@ -138,15 +174,14 @@ public class DataBrowserManager {
             }
 
             record.collectTime = obj.optString("collectTime", "");
-
-            double lon = obj.optDouble("longitude", Double.NaN);
-            double lat = obj.optDouble("latitude", Double.NaN);
-
-            if (!Double.isNaN(lon) && !Double.isNaN(lat)) {
-                record.gpsText = formatDMS(lon, false) + "  " + formatDMS(lat, true);
-            } else {
+            String gpsPath = infoFile.getPath().replace("projectInfo.json","gpsInfo.ini");
+            if (IOtool.isFileExists(gpsPath)){
+                record.gpsText = IOtool.ReadLine(gpsPath).get(0);
+            }
+            else {
                 record.gpsText = "无GPS信息";
             }
+
 
         } catch (Exception e) {
             record.gpsText = "项目信息解析失败";

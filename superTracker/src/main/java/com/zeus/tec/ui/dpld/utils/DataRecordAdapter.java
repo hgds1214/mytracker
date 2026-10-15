@@ -15,13 +15,19 @@ import java.util.List;
 import com.blankj.utilcode.util.ToastUtils;
 import com.zeus.tec.R;
 import com.zeus.tec.model.dpld.DataRecord;
+import com.zeus.tec.model.dpld.ProjectGroup;
 
 public class DataRecordAdapter extends RecyclerView.Adapter<DataRecordAdapter.Holder> {
 
     public interface OnRecordActionListener {
+
+        // 钻孔操作
         void onView(DataRecord record);
+
         void onUpload(DataRecord record);
+
         void onDelete(DataRecord record);
+
     }
 
     private final List<DataRecord> dataList = new ArrayList<>();

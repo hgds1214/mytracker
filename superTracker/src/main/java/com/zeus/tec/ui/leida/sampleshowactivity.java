@@ -429,20 +429,7 @@ public class sampleshowactivity extends Fragment {
         }
     }
 
-    DrawSampleThread drawSampleThread;
 
 
-    public void CreateSampleExcuteThread() {
 
-        if (drawSampleThread != null) {
-
-        } else {
-            drawSampleThread = new DrawSampleThread(lineChart, context);
-            Thread th4 = new Thread(() -> {
-                drawSampleThread.Run();
-            });
-            th4.start();
-        }
-
-    }
 }

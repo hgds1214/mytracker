@@ -3,6 +3,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 import com.google.gson.Gson;
+import com.zeus.tec.util.Filter.TrapezoidFilterConfig;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -10,12 +11,13 @@ import java.nio.ByteOrder;
 public class GXA4002DaqConfig {
 
 
-
+    public float RodSpeedWave = 4780;//新增
     /**
      * C#结构体总字节数
      */
     public static final int BYTE_SIZE = 112;
 
+    public TrapezoidFilterConfig trapezoidFilterConfig = new TrapezoidFilterConfig();
     /*
      * Java 没有 unsigned byte，这里用 int 表示 0~255
      */

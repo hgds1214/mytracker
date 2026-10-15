@@ -31,6 +31,7 @@ import com.blankj.utilcode.util.PermissionUtils;
 import com.blankj.utilcode.util.ToastUtils;
 import com.zeus.tec.R;
 import com.zeus.tec.model.leida.main.MainCache;
+import com.zeus.tec.ui.CMSW.CmswMainActivity;
 import com.zeus.tec.ui.WaterQualityAnalyzer.WaterqualityAnalyzer_Activity;
 import com.zeus.tec.ui.directionfinder.directionfinderActivity;
 import com.zeus.tec.ui.dpld.DpldMainActivity;
@@ -71,6 +72,7 @@ public class HomeActivity extends AppCompatActivity {
         findViewById(R.id.rl_Ycs).setOnClickListener(v -> ycsClick());
         findViewById(R.id.rl_water_analysis).setOnClickListener(v->gotoWaterAnalysis());
         findViewById(R.id.rl_Dpld).setOnClickListener(view -> gotoActivity(DpldMainActivity.class));
+        findViewById(R.id.rl_Cmsw).setOnClickListener(view -> gotoActivity(CmswMainActivity.class));
         initView();
         getPermission();
 
@@ -192,6 +194,7 @@ public class HomeActivity extends AppCompatActivity {
     boolean YcsIsShow;
     boolean WaterAnalysisIsShow;
     boolean DpldIsShow;
+    boolean CmswIsShow;
 
     private void initView() {
         //获取SharedPreferences对象
@@ -204,6 +207,7 @@ public class HomeActivity extends AppCompatActivity {
         YcsIsShow = sharedPreferences.getBoolean("Ycs_tog", false);
         WaterAnalysisIsShow = sharedPreferences.getBoolean("WaterAnalysis_tog",false);
         DpldIsShow = sharedPreferences.getBoolean("Dpld_tog",false);
+        CmswIsShow = sharedPreferences.getBoolean("Cmsw_tog",false);
 
         if (!wirelessIsShow) {
             findViewById(R.id.rl_EncoderWorking).setVisibility(View.GONE);
@@ -245,6 +249,12 @@ public class HomeActivity extends AppCompatActivity {
         } else {
             findViewById(R.id.rl_water_analysis).setVisibility(View.VISIBLE);
         }
+        if (!CmswIsShow) {
+            findViewById(R.id.rl_Cmsw).setVisibility(View.GONE);
+        } else {
+            findViewById(R.id.rl_Cmsw).setVisibility(View.VISIBLE);
+        }
+
     }
 
     private void showCustomDialog() {
@@ -259,6 +269,7 @@ public class HomeActivity extends AppCompatActivity {
             ToggleButton Maogan_tog = dialogView.findViewById(R.id.Maogan_tog);
             ToggleButton WaterAnalysis_tog = dialogView.findViewById(R.id.WaterAnalysis_tog);
             ToggleButton Dpld_tog = dialogView.findViewById(R.id.Dpld_tog);
+            ToggleButton Cmsw_tog = dialogView.findViewById(R.id.Cmsw_tog);
             Button exit_btn = dialogView.findViewById(R.id.exit_btn);
             AlertDialog customDialog = new AlertDialog.Builder(this)
                     .setView(dialogView)
@@ -271,6 +282,7 @@ public class HomeActivity extends AppCompatActivity {
             ycs_tog.setChecked(YcsIsShow);
             Dpld_tog.setChecked(DpldIsShow);
             WaterAnalysis_tog.setChecked(WaterAnalysisIsShow);
+            Cmsw_tog.setChecked(CmswIsShow);
             exit_btn.setOnClickListener(v -> {
                 FeedbackUtil.getInstance().doFeedback();
                 SharedPreferences sharedPreferences = getSharedPreferences("user", MODE_PRIVATE);
@@ -285,6 +297,7 @@ public class HomeActivity extends AppCompatActivity {
                 editor.putBoolean("Ycs_tog", ycs_tog.isChecked());
                 editor.putBoolean("Dpld_tog", Dpld_tog.isChecked());
                 editor.putBoolean("WaterAnalysis_tog", WaterAnalysis_tog.isChecked());
+                editor.putBoolean("Cmsw_tog",Cmsw_tog.isChecked());
                 // 提交数据
                 editor.commit();
                 initView();

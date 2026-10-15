@@ -6,11 +6,13 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.blankj.utilcode.util.ThreadUtils;
 import com.blankj.utilcode.util.ToastUtils;
 import com.zeus.tec.R;
 import com.zeus.tec.model.dpld.CardItem;
@@ -31,6 +33,7 @@ public class CardPagerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
     private Location location ;
 
     private DpldDetectInfo dpldDetectInfo;
+    public DpldCache dpldCache;
     public CardPagerAdapter(List<CardItem> items) {
         this.items = items;
     }
@@ -53,7 +56,7 @@ public class CardPagerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
     @Override
     public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
         LayoutInflater inflater = LayoutInflater.from(parent.getContext());
-
+        dpldCache = DpldCache.newInstance();
         try {
             if (viewType == CardItem.TYPE_DEVICE) {
 //                View view = inflater.inflate(R.layout.card_dpld_device, parent, false);
@@ -88,12 +91,34 @@ public class CardPagerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
     }
 
     public void updateGps(Location locationInput){
-        location = locationInput;
-        notifyItemChanged(GPS_CARD_POSITION);
+        try{
+            location = locationInput;
+            ThreadUtils.runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    notifyItemChanged(GPS_CARD_POSITION);
+                }
+            });
+
+        }catch (Exception ex){
+            ToastUtils.showLong(ex.getMessage());
+        }
+
     }
     public void updateStatus (DpldDetectInfo dpldDetectInfo1){
-        dpldDetectInfo = dpldDetectInfo1;
-        notifyItemChanged(DEVICE_CARD_POSITION);
+        try {
+            dpldDetectInfo = dpldDetectInfo1;
+            ThreadUtils.runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    notifyItemChanged(DEVICE_CARD_POSITION);
+                }
+            });
+
+        }catch (Exception ex){
+            ToastUtils.showLong(ex.getMessage());
+        }
+
     }
     @Override
     public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
@@ -104,7 +129,7 @@ public class CardPagerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
                 if (location==null){
                     return;
                 }
-                ((GpsHolder) holder).tvLatitude.setText(GpsLocationHelper.formatDMS(location.getLatitude(), true));
+                ((GpsHolder) holder).tvLatitude.setText(GpsLocationHelper.  formatDMS(location.getLatitude(), true));
                 ((GpsHolder) holder).tvLongitude.setText(GpsLocationHelper.formatDMS(location.getLongitude(), false));
                 ((GpsHolder) holder).tvAccuracy.setText(String.format("%.2f m",location.getAccuracy()));
                 ((GpsHolder) holder).tvAltitude.setText(String.format("%.2f m",location.getAltitude()));
@@ -117,12 +142,12 @@ public class CardPagerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
                 }
                 ((DeviceHolder) holder).designDrillDepthTx.setText(String.format("%.2f m",dpldDetectInfo.designDrillDepth) );
                 ((DeviceHolder) holder).groundHeightTxl.setText(String.format("%.2f m",dpldDetectInfo.groundHeight));
-                ((DeviceHolder) holder).sampleLengthTx.setText(String.valueOf(dpldDetectInfo.sampleLength));
-                ((DeviceHolder) holder).speedWaveTx.setText(String.format("% m/s",dpldDetectInfo.drillWaveSpeed-5000));
+                ((DeviceHolder) holder).sampleLengthTx.setText(String.valueOf(dpldCache.dpldProjectInfo.drillHoleId));
+                ((DeviceHolder) holder).speedWaveTx.setText(String.format("%.1f m/s",dpldDetectInfo.drillWaveSpeed-5000));
                 ((DeviceHolder) holder).connectStatusTxb.setText(dpldDetectInfo.isConnect? "已连接":"未连接");
-                ((DeviceHolder) holder).connectStatusTxb.setBackgroundResource(dpldDetectInfo.isConnect? R.drawable.bg_status_normal:R.drawable.bg_error_status);
+                ((DeviceHolder) holder).connectStatusLy.setBackgroundResource(dpldDetectInfo.isConnect? R.drawable.bg_status_normal:R.drawable.bg_error_status);
                 ((DeviceHolder) holder).connectImg.setImageResource(dpldDetectInfo.isConnect? R.mipmap.connect2:R.mipmap.disconnection);
-                ((DeviceHolder) holder).deviceElectricTxb.setText("100%");
+                ((DeviceHolder) holder).deviceElectricTxb.setText(String.format("%.2f V",dpldDetectInfo.electric));
             }
             if (holder instanceof DeviceHolder) {
 
@@ -154,6 +179,8 @@ public class CardPagerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
         TextView speedWaveTx;
         ImageView connectImg;
         TextView connectStatusTxb;
+        LinearLayout connectStatusLy ;
+
         ImageView elecImg;
         TextView deviceElectricTxb;
         public DeviceHolder(View itemView) {
@@ -164,6 +191,7 @@ public class CardPagerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHold
             speedWaveTx = itemView.findViewById(R.id.speedWaveTx);
             connectImg = itemView.findViewById(R.id.connectImg);
             connectStatusTxb = itemView.findViewById(R.id.connectStatusTxb);
+            connectStatusLy = itemView.findViewById(R.id.connetStatusLy);
             elecImg = itemView.findViewById(R.id.elecImg);
             deviceElectricTxb = itemView.findViewById(R.id.deviceElectricTxb);
         }

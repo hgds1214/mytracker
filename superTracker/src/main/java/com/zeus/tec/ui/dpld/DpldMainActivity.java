@@ -60,7 +60,7 @@ public class DpldMainActivity extends AppCompatActivity {
        // data.add(new FunctionItem("设备调试", R.mipmap.test_device, sampleTestActivity.class));
         data.add(new FunctionItem("数据浏览", R.mipmap.view_data, DpldDataBrowserActivity.class));
         data.add(new FunctionItem("操作说明", R.mipmap.merge_data, leidaHelpActivity.class));
-        data.add(new FunctionItem("系统设置", R.mipmap.ic_setting, GXA4002ConfigActivity.class));
+        data.add(new FunctionItem("系统设置", R.mipmap.ic_setting, DpldSystemSettingActivity.class));
         FunctionListAdapter functionListAdapter = null;
         //leidaListAdapter leidaadapter = leidaListAdapter.newInstance();
         functionListAdapter = new FunctionListAdapter(data);

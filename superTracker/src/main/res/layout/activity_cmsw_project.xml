@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_industrial_page"
+    android:orientation="vertical">
+
+    <!-- 顶部工业风标题栏 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="118dp"
+        android:background="@drawable/bg_industrial_header"
+        android:orientation="vertical"
+        android:paddingLeft="20dp"
+        android:paddingTop="22dp"
+        android:paddingRight="20dp">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            >
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                >
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_type_chip"
+                    android:paddingLeft="12dp"
+                    android:paddingTop="4dp"
+                    android:paddingRight="12dp"
+                    android:paddingBottom="4dp"
+                    android:text="CMSW PROJECT"
+                    android:textColor="#1D4F91"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+                <TextView
+                    style="@style/IndustrialHeaderTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="项目信息设置" />
+            </LinearLayout>
+        </LinearLayout>
+        <TextView
+            style="@style/IndustrialHeaderSubTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:text="检测项目基础信息 · 用于数据归档与报告生成" />
+
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:padding="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- 基础信息卡片 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_industrial_card"
+                android:elevation="3dp"
+                android:orientation="vertical">
+
+                <!-- 分组标题 -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <View
+                        android:layout_width="4dp"
+                        android:layout_height="18dp"
+                        android:background="@drawable/bg_section_bar" />
+
+                    <TextView
+                        style="@style/IndustrialSectionTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="8dp"
+                        android:text="项目基础信息" />
+
+                </LinearLayout>
+
+                <!-- 项目名称 -->
+                <TextView
+                    style="@style/IndustrialLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:text="项目名称" />
+
+                <EditText
+                    android:id="@+id/et_project_name"
+                    style="@style/IndustrialEditText"
+                    android:layout_marginTop="6dp"
+                    android:hint="请输入项目名称"
+                    android:inputType="text" />
+
+                <!-- 检测地点 -->
+                <TextView
+                    style="@style/IndustrialLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="检测地点" />
+
+                <EditText
+                    android:id="@+id/et_detect_location"
+                    style="@style/IndustrialEditText"
+                    android:layout_marginTop="6dp"
+                    android:hint="请输入检测地点"
+                    android:inputType="text" />
+
+                <!-- 检测单位 -->
+                <TextView
+                    style="@style/IndustrialLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="检测单位" />
+
+                <EditText
+                    android:id="@+id/et_detect_company"
+                    style="@style/IndustrialEditText"
+                    android:layout_marginTop="6dp"
+                    android:hint="请输入检测单位"
+                    android:inputType="text" />
+
+                <!-- 检测员 -->
+                <TextView
+                    style="@style/IndustrialLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="检测员" />
+
+                <EditText
+                    android:id="@+id/et_detector"
+                    style="@style/IndustrialEditText"
+                    android:layout_marginTop="6dp"
+                    android:hint="请输入检测员姓名"
+                    android:inputType="text" />
+
+            </LinearLayout>
+
+            <!-- 检测类型卡片 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_industrial_card"
+                android:elevation="3dp"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <View
+                        android:layout_width="4dp"
+                        android:layout_height="18dp"
+                        android:background="@drawable/bg_section_bar" />
+
+                    <TextView
+                        style="@style/IndustrialSectionTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="8dp"
+                        android:text="检测类型" />
+
+                </LinearLayout>
+
+                <TextView
+                    style="@style/IndustrialHintText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="请选择当前项目的检测对象，后续参数界面将自动匹配锚杆或锚索参数。" />
+
+                <Spinner
+                    android:id="@+id/sp_anchor_type"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_chart_card"
+                    android:paddingLeft="10dp"
+                    android:paddingRight="10dp" />
+
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/btn_save_project"
+                style="@style/IndustrialButton"
+                android:layout_marginTop="22dp"
+                android:layout_marginBottom="24dp"
+                android:backgroundTint="@null"
+                android:text="保存项目信息" />
+
+        </LinearLayout>
+
+    </ScrollView>
+
+</LinearLayout>

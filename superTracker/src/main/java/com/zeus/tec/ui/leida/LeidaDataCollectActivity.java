@@ -223,7 +223,7 @@ public class LeidaDataCollectActivity extends AppCompatActivity {
            datacache.server_ip = deviceIP.getText().toString();
             Properties properties = new Properties();
             properties.setProperty("server_ip",cache.server_ip);
-            INIutil.writeproperties(properties,filePath);
+            INIutil.writeproperties(properties ,filePath);
             ToastUtils.showLong("IP:"+cache.server_ip+"设置成功");
         });
     }
@@ -665,7 +665,6 @@ public class LeidaDataCollectActivity extends AppCompatActivity {
 
             @Override
             public void onNegativeButtonClick() {
-
             }
         });
     }

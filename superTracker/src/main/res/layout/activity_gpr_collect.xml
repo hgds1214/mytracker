@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#ECEFF1">
+    <!--====================
+    顶部功能栏
+    =====================-->
+    <LinearLayout
+        android:id="@+id/topBar"
+        android:layout_width="match_parent"
+        android:layout_height="35dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="2dp"
+        android:paddingEnd="2dp"
+        android:background="#FFFFFF"
+        app:layout_constraintTop_toTopOf="parent"
+        android:elevation="0dp">
+        <Button
+            android:id="@+id/btnWaveStack"
+            style="@style/GprTopButton"
+            android:text="〽 波列图"
+            />
+        <Button
+            android:id="@+id/btnGray"
+            style="@style/GprTopButton"
+            android:text="▧ 灰度图"  />
+        <Button
+            android:id="@+id/btnAScan"
+            style="@style/GprTopButton"
+            android:text="∿ A-Scan" />
+        <Button
+            android:id="@+id/btnColor"
+            style="@style/GprTopButton"
+            android:visibility="gone"
+            android:text="🎨 彩色图"/>
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+        <Button
+            android:id="@+id/btnStart"
+            style="@style/GprTopButton"
+            android:text="▶️ 开始"/>
+        <Button
+            android:id="@+id/btnSave"
+            style="@style/GprTopButton"
+            android:text="📄 保存" />
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+        <Button
+            android:id="@+id/btnSetting"
+            style="@style/GprSettingButton"
+            android:text="⚙ 参数设置" />
+    </LinearLayout>
+    <!--====================
+    数据显示区域
+    =====================-->
+    <FrameLayout
+        android:id="@+id/displayContainer"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_margin="5dp"
+        android:background="#e7e7ea"
+        app:layout_constraintTop_toBottomOf="@id/topBar"
+        app:layout_constraintBottom_toTopOf="@id/statusBar"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/rightPanel">
+        <!-- 波列显示 -->
+        <com.zeus.tec.ui.GPR.GprWaveStackView
+            android:id="@+id/waveStackView"
+            android:layout_width="match_parent"
+            android:background="#ffffff"
+            android:layout_height="match_parent"
+            android:visibility="visible"/>
+        <!-- 灰度 -->
+        <com.zeus.tec.ui.GPR.GprBScanView
+            android:id="@+id/bscanView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone"/>
+        <!-- A Scan -->
+        <com.zeus.tec.ui.GPR.GprWaveView
+            android:id="@+id/waveView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone"/>
+    </FrameLayout>
+    <!--====================
+    右侧参数栏
+    =====================-->
+    <!--====================
+    底部状态栏
+    =====================-->
+    <LinearLayout
+        android:id="@+id/rightPanel"
+        android:layout_width="160dp"
+        android:layout_height="0dp"
+        android:layout_marginEnd="4dp"
+        android:background="#FFFFFF"
+        android:elevation="6dp"
+        android:orientation="vertical"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/statusBar"
+        app:layout_constraintTop_toBottomOf="@id/topBar">
+        <include layout="@layout/layout_gpr_setting2" />
+    </LinearLayout>
+    <LinearLayout
+        android:id="@+id/statusBar"
+        app:layout_constraintBottom_toBottomOf="parent"
+        android:layout_width="match_parent"
+        android:layout_height="25dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="#343A40">
+        <TextView
+            android:id="@+id/tvStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="15dp"
+            android:text="设备连接正常"
+            android:textColor="#FFFFFF"/>
+        <TextView
+            android:id="@+id/tvTrace"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="40dp"
+            android:text="Trace:0"
+            android:textColor="#FFFFFF"/>
+        <TextView
+            android:id="@+id/tvelectric"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="40dp"
+            android:text="当前电量:7.2V"
+            android:textColor="#FFFFFF"/>
+        <TextView
+            android:id="@+id/tvGyro"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="40dp"
+            android:text="陀螺值:00"
+            android:textColor="#FFFFFF"/>
+    </LinearLayout>
+
+
+
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -22,9 +22,12 @@ public class StepSliderView extends View {
     private Paint activePaint;
     private Paint textPaint;
 
-    private float radius = 22f;
+    public float radius = 15f;
 
+    public float numberTextSize =20;
     private float animatedStep = 1;
+
+    public int cof = 1;
 
     public StepSliderView(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -44,7 +47,7 @@ public class StepSliderView extends View {
 
         textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         textPaint.setColor(Color.BLACK);
-        textPaint.setTextSize(28f);
+        textPaint.setTextSize(numberTextSize);
         textPaint.setTextAlign(Paint.Align.CENTER);
     }
     public void setCurrentStep(int step) {
@@ -110,7 +113,7 @@ public class StepSliderView extends View {
                 paint.setShadowLayer(10, 0, 0, Color.CYAN);
             }
             // 数字
-            canvas.drawText(String.valueOf(i + 1),
+            canvas.drawText(String.valueOf(i*cof + 1),
                     x,
                     centerY + 10,
                     textPaint);

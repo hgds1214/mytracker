@@ -22,6 +22,7 @@ public class DataCache {
         public float roll;
         public float dip;
     }
+    public List<String> timeList = new ArrayList<>();
     public static int stackCount  = 32;
     public static int DelayPointNumber = 1;
     public static int Amp =1;
@@ -66,20 +67,8 @@ public class DataCache {
     public int local_port = 2228;
     public int server_port = 1234;
     public String server_ip = "192.168.43.100";
-   // public SendMessage send = null;
 
-    //public Image MainImage = null;
-   // public Image LastImage = null;
-    public int ScreenWidth = 0;
-    public int ScreenHeight = 0;
-    public int SampleWidth = 0;
-    public int SampleHeight = 0;
-    public int ShowSampleNum = 26;
-    public int LastWidth = 0;
-    public int LastHeight = 0;
-    public int LastNo = 0;
     public long LastTime = 0;
-    //public static Queue<SampleBean> sampleQue = new ArrayBlockingQueue<SampleBean>(5);
    public static List<SampleBean> SampleQue = new ArrayList<>();
     public List<Image> ImageList = new ArrayList<Image>();
     public SampleBean LastSample = null;

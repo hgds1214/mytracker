@@ -116,8 +116,6 @@ import java.util.Date;
             {
                 sum += EncodeInput(FloatBuffer[j]);
             }
-
-
             byte check = (byte)(sum);
             EncodeInput(check);
 

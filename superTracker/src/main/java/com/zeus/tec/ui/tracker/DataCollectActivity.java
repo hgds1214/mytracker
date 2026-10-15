@@ -741,12 +741,16 @@ public class DataCollectActivity extends BaseActivity implements USBSerialManage
 
         binding.tvStep25Text.setOnClickListener(v -> {
             FeedbackUtil.getInstance().doFeedback();
+          //  if (BuildConfig.DEBUG) superLogUtil.d("04 发送 对时命令");
+           // binding.tvStep4Text.setEnabled(false);
+           // bleManager.sendMessage(CmdManager.setTimeFrame(System.currentTimeMillis()));
             enterWirelessMode();
         });
 
         binding.tvStep3Text.setOnClickListener(v -> {
             FeedbackUtil.getInstance().doFeedback();
             clearData();
+
         });
 
         binding.tvStep4Text.setOnClickListener(v -> {
@@ -1013,9 +1017,7 @@ public class DataCollectActivity extends BaseActivity implements USBSerialManage
 
     private void step_5() {
         if (BuildConfig.DEBUG) superLogUtil.d("01: 进入无线数据采集中");
-
         binding.ivLine3.setBackgroundColor(Color.parseColor("#0E65EE"));
-
         binding.tvStep4Text.setEnabled(false);
         binding.tvStep4Text.setBackgroundColor(Color.TRANSPARENT);
         binding.tvStep4Text.setTextColor(Color.parseColor("#222222"));
@@ -1024,7 +1026,6 @@ public class DataCollectActivity extends BaseActivity implements USBSerialManage
         binding.tvStatus.setTextColor(Color.WHITE);
         binding.tvFinishCollect.setEnabled(true);
         binding.tvCollect.setEnabled(true);
-
         //oneDrillHoleInfo.collectionDateTime = System.currentTimeMillis();
         TrackerDBManager.saveOrUpdate(oneDrillHoleInfo);
 
@@ -1283,7 +1284,24 @@ public class DataCollectActivity extends BaseActivity implements USBSerialManage
     public boolean handleMessage(@NonNull Message msg) {
         switch (msg.what) {
             case MSG_DETECT_HEALTH_01:
-                detectHealth_01();
+
+                if (BuildConfig.DEBUG) superLogUtil.d("04 发送 对时命令");
+                USBSerialManager serialManager = USBSerialManager.getInstance();
+                serialManager.sendFrame(new ParserCenter.FrameWrapper(CmdManager.setTimeFrame(System.currentTimeMillis()), new ParserCenter.SendCallback() {
+                    @Override
+                    public void onSuccess(byte[] data) {
+                        if (BuildConfig.DEBUG) superLogUtil.d("04 对时命令 成功");
+                        detectHealth_01();
+                    }
+
+                    @Override
+                    public void onFail(String error) {
+                        if (BuildConfig.DEBUG) superLogUtil.d("04 对时命令 失败:" + error);
+                        detectHealth(2000);
+                    }
+                }));
+
+
                 break;
             case MSG_STOP_WireCollectData:
                 doStopWireCollectData();

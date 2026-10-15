@@ -1,0 +1,385 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_industrial_page"
+    android:orientation="vertical">
+
+    <!-- 顶部工业风标题栏 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="118dp"
+        android:background="@drawable/bg_industrial_header"
+        android:orientation="vertical"
+        android:paddingLeft="20dp"
+        android:paddingTop="22dp"
+        android:paddingRight="20dp">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            >
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                >
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_type_chip"
+                    android:paddingLeft="12dp"
+                    android:paddingTop="4dp"
+                    android:paddingRight="12dp"
+                    android:paddingBottom="4dp"
+                    android:text="CMSW PARAMETER"
+                    android:textColor="#1D4F91"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_anchor_title"
+                    style="@style/IndustrialHeaderTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="锚杆参数设置" />
+            </LinearLayout>
+
+
+        </LinearLayout>
+
+
+        <TextView
+            android:id="@+id/tv_anchor_subtitle"
+            style="@style/IndustrialHeaderSubTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:text="检测计算参数 · 波速 / 尺寸 / 锚固信息" />
+
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:padding="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- 地层参数 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_industrial_card"
+                android:elevation="3dp"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <View
+                        android:layout_width="4dp"
+                        android:layout_height="18dp"
+                        android:background="@drawable/bg_section_bar" />
+
+                    <TextView
+                        style="@style/IndustrialSectionTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="8dp"
+                        android:text="地层与锚固参数" />
+
+                </LinearLayout>
+
+                <TextView
+                    style="@style/IndustrialLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:text="岩层类型" />
+
+                <Spinner
+                    android:id="@+id/sp_rock_type"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/bg_chart_card"
+                    android:paddingLeft="10dp"
+                    android:paddingRight="10dp" />
+
+                <TextView
+                    style="@style/IndustrialLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="测力系数" />
+
+                <EditText
+                    android:id="@+id/et_adhesion"
+                    style="@style/IndustrialEditText"
+                    android:layout_marginTop="6dp"
+                    android:hint="默认 2.57"
+                    android:inputType="numberDecimal" />
+
+                <TextView
+                    android:id="@+id/tx_adhesion_region"
+                    style="@style/IndustrialHintText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="建议范围：1.5 - 3.5" />
+
+            </LinearLayout>
+
+            <!-- 尺寸参数 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_industrial_card"
+                android:elevation="3dp"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <View
+                        android:layout_width="4dp"
+                        android:layout_height="18dp"
+                        android:background="@drawable/bg_section_bar" />
+
+                    <TextView
+                        style="@style/IndustrialSectionTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="8dp"
+                        android:text="几何尺寸参数" />
+                </LinearLayout>
+
+                <TextView
+                    style="@style/IndustrialLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:text="杆体直径 / mm" />
+
+                <EditText
+                    android:id="@+id/et_anchor_diameter"
+                    style="@style/IndustrialEditText"
+                    android:layout_marginTop="6dp"
+                    android:hint="默认 22"
+                    android:inputType="numberDecimal" />
+
+                <TextView
+                    style="@style/IndustrialHintText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="范围：1 - 100 mm" />
+                <TextView
+                    style="@style/IndustrialLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:text="钻孔直径 / mm" />
+
+                <EditText
+                    android:id="@+id/et_drill_diameter"
+                    style="@style/IndustrialEditText"
+                    android:layout_marginTop="6dp"
+                    android:hint="默认 28"
+                    android:inputType="numberDecimal" />
+
+                <TextView
+                    style="@style/IndustrialHintText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="范围：1 - 300 mm" />
+                <TextView
+                    style="@style/IndustrialLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="锚固剂总长度 / mm" />
+
+                <EditText
+                    android:id="@+id/et_agent_length"
+                    style="@style/IndustrialEditText"
+                    android:layout_marginTop="6dp"
+                    android:hint="默认 800"
+                    android:inputType="numberDecimal" />
+
+                <TextView
+                    style="@style/IndustrialHintText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="范围：1 - 9999 mm" />
+
+                <TextView
+                    style="@style/IndustrialLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="锚固剂直径 / mm" />
+                <EditText
+                    android:id="@+id/et_agent_diameter"
+                    style="@style/IndustrialEditText"
+                    android:layout_marginTop="6dp"
+                    android:hint="默认 23"
+                    android:inputType="numberDecimal" />
+
+                <TextView
+                    style="@style/IndustrialHintText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="范围：1 - 100 mm" />
+                <TextView
+                    style="@style/IndustrialLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="外露长度 / mm" />
+
+                <EditText
+                    android:id="@+id/et_exposed_length"
+                    style="@style/IndustrialEditText"
+                    android:layout_marginTop="6dp"
+                    android:hint="默认 50"
+                    android:inputType="numberDecimal" />
+
+                <TextView
+                    style="@style/IndustrialHintText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="范围：0 - 1000 mm" />
+
+                <TextView
+                    style="@style/IndustrialLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="设计长度 / mm" />
+
+                <EditText
+                    android:id="@+id/et_design_length"
+                    style="@style/IndustrialEditText"
+                    android:layout_marginTop="6dp"
+                    android:hint="默认 2300"
+                    android:inputType="numberDecimal" />
+
+                <TextView
+                    style="@style/IndustrialHintText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="范围：1 - 99999 mm" />
+
+            </LinearLayout>
+
+            <!-- 波速参数 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_industrial_card"
+                android:elevation="3dp"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <View
+                        android:layout_width="4dp"
+                        android:layout_height="18dp"
+                        android:background="@drawable/bg_section_bar" />
+
+                    <TextView
+                        style="@style/IndustrialSectionTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="8dp"
+                        android:text="波速参数" />
+
+                </LinearLayout>
+
+                <TextView
+                    style="@style/IndustrialLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:text="杆体波速 / m/s" />
+
+                <EditText
+                    android:id="@+id/et_rod_speed_wave"
+                    style="@style/IndustrialEditText"
+                    android:layout_marginTop="6dp"
+                    android:hint="默认 5120"
+                    android:inputType="numberDecimal" />
+
+                <TextView
+                    style="@style/IndustrialHintText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="范围：1 - 9999 m/s" />
+
+                <TextView
+                    style="@style/IndustrialLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="锚固波速 / m/s" />
+
+                <EditText
+                    android:id="@+id/et_anchor_speed_wave"
+                    style="@style/IndustrialEditText"
+                    android:layout_marginTop="6dp"
+                    android:hint="默认 3800"
+                    android:inputType="numberDecimal" />
+
+                <TextView
+                    style="@style/IndustrialHintText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="范围：1 - 9999 m/s" />
+
+            </LinearLayout>
+            <com.zeus.tec.ui.CMSW.AnchorModelView
+                android:id="@+id/anchor_model_view"
+                android:layout_width="match_parent"
+                android:layout_height="195dp"
+                android:layout_marginTop="10dp"
+                android:layout_marginBottom="5dp" />
+            <Button
+                android:id="@+id/btn_save_anchor"
+                style="@style/IndustrialButton"
+                android:layout_marginTop="10dp"
+                android:layout_marginBottom="24dp"
+                android:backgroundTint="@null"
+                android:text="保存检测参数" />
+
+        </LinearLayout>
+
+    </ScrollView>
+
+</LinearLayout>

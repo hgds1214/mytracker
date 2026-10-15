@@ -52,6 +52,7 @@ public class YcsTask extends AsyncTask<Void, Integer, Void> {
     protected void onProgressUpdate(Integer... values) {
         super.onProgressUpdate(values);
         progressBar.setProgress(values[0]);
+        this.stepview.setText(String.valueOf(values[0]));
     }
     private static final String TAG = "YcsSend";
     @Override
@@ -77,7 +78,6 @@ public class YcsTask extends AsyncTask<Void, Integer, Void> {
             try {
                 Thread.sleep(500);
                 ((Activity) context).runOnUiThread(() -> {
-
                     progressBar.setVisibility(View.GONE);
                     stepview.setText("下载失败");
                     fastToast.showToast("数据文件下载失败");
@@ -85,9 +85,7 @@ public class YcsTask extends AsyncTask<Void, Integer, Void> {
             } catch (InterruptedException e) {
                 ToastUtils.showShort(e.getMessage());
             }
-
         }
-
         return null;
     }
 

@@ -9,6 +9,7 @@ public class SPUtil {
 
     private static SharedPreferences sp;
 
+    //使用前必须初始对应 模块 名称
     public static void init(Context context,String appName){
         NAME ="SP_"+ appName;
         sp=context.getApplicationContext()

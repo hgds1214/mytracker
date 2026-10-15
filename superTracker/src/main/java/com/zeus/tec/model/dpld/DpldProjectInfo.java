@@ -10,7 +10,7 @@ public class DpldProjectInfo {
     public String detector = "";
 
     public float groundHeightStr =0 ;
-
+    public float coringTubeLength = 0;
     public  float drillDesignDepth = 0;
     public long detectTime = 0;
 
