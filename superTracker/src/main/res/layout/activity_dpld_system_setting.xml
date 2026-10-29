@@ -38,7 +38,7 @@
                     android:textStyle="bold" />
 
                 <TextView
-                    android:id="@+id/tv_anchor_title"
+                    android:id="@+id/tv_system_title"
                     style="@style/IndustrialHeaderTitle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

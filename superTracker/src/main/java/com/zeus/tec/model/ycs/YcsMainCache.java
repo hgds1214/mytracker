@@ -13,6 +13,7 @@ import com.zeus.tec.model.leida.main.PointParamter;
 import com.zeus.tec.model.leida.main.ReceiveBean;
 import com.zeus.tec.model.leida.main.mainReceiveThread;
 import com.zeus.tec.model.leida.main.sendMethod;
+import com.zeus.tec.model.utils.log.SuperLogUtil;
 import com.zeus.tec.ui.leida.util.INIutil;
 import com.zeus.tec.ui.leida.util.IOtool;
 import com.zeus.tec.ui.leida.util.TryParse;
@@ -33,7 +34,7 @@ public class YcsMainCache {
     public ReceiveBean DeviceOper = null;
     public YcsDeviceStatus DeviceStatus = null;
     public YcsSendMethod SendMethod1 = null;
-    YcsReceiveThread receive = null;
+    public YcsReceiveThread receive = null;
     Thread ReceiveThread;
     private int datasize = 8124;
     private int outtime = 3200;
@@ -41,7 +42,7 @@ public class YcsMainCache {
     public int[] Frenquency = {1000, 2000, 4000};
 
     public String creatTime;
-
+    public SuperLogUtil superLogUtil ;
     public YcsDataFileInfo ycsDataFileInfo ;
 
     public int DelayNumber;

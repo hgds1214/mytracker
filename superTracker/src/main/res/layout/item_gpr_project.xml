@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:padding="16dp" android:background="@drawable/gpr_panel_background">
+    <TextView android:id="@+id/gprProjectName" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textSize="19sp" android:textStyle="bold" android:textColor="#192A43" />
+    <TextView android:id="@+id/gprProjectLocation" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="5dp" android:textSize="13sp" android:textColor="#66758C" />
+    <TextView android:id="@+id/gprProjectStats" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="14dp" android:padding="10dp" android:background="#F0F5FE"
+        android:textSize="14sp" android:textColor="#2857A0" />
+    <TextView android:id="@+id/gprProjectTime" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="10dp" android:textSize="12sp" android:textColor="#66758C" />
+    <TextView android:id="@+id/gprProjectNote" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="6dp" android:textSize="12sp" android:textColor="#8B6C35" android:visibility="gone" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="end" android:layout_marginTop="10dp">
+        <Button android:id="@+id/gprShare" android:layout_width="86dp" android:layout_height="48dp"
+            android:text="分享" android:textSize="14sp" android:textColor="#40536E" android:backgroundTint="#EDF1F6" />
+        <Button android:id="@+id/gprAnalyze" android:layout_width="86dp" android:layout_height="48dp"
+            android:layout_marginStart="8dp" android:text="分析" android:textSize="14sp"
+            android:textColor="#FFFFFF" android:backgroundTint="#2867D6" />
+        <Button android:id="@+id/gprDelete" android:layout_width="86dp" android:layout_height="48dp"
+            android:layout_marginStart="8dp" android:text="删除" android:textSize="14sp"
+            android:textColor="#B73740" android:backgroundTint="#FFF0F1" />
+    </LinearLayout>
+</LinearLayout>

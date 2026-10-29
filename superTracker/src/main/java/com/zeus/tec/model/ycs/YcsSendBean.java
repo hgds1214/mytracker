@@ -17,6 +17,7 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
+import java.util.HexFormat;
 
 public class YcsSendBean {
 
@@ -207,11 +208,12 @@ public class YcsSendBean {
     {
         Boolean success = false;
         YcsMainCache cache = YcsMainCache.GetInstance();
+        byte[] Message = new byte[order.Data.length];
         if (order != null)
         {
             if (order.Data != null && order.Data.length > 0)
             {
-                byte[] Message = new byte[order.Data.length];
+                //byte[] Message = new byte[order.Data.length];
                 System.arraycopy(order.Data,0,Message,0,order.Data.length);
                 ReceiveBean old_order = null;
                 if (order.Sign == (byte)0x67)
@@ -225,9 +227,7 @@ public class YcsSendBean {
                         {
                             if (socket == null)
                             {
-
                                 socket = new DatagramSocket(local_port);
-
                             }
                             DatagramSocket finalSocket1 = socket;
                             Thread th = new Thread(()->{
@@ -244,12 +244,10 @@ public class YcsSendBean {
                                 }
                             });
                             th.start();
-
                             success = cache.DeviceInfo.Get();
                         }
                         catch (Exception ex)
                         {
-
                             success = false;
                             ReceiveBean tmp = cache.DeviceInfo;
                             cache.DeviceInfo = null;
@@ -258,7 +256,6 @@ public class YcsSendBean {
                         {
                         }
                     }
-
                 }
                 else
                 {
@@ -304,13 +301,10 @@ public class YcsSendBean {
                         }
                     }
                 }
-
-
-
-
             }
         }
-
+        cache.superLogUtil.d("发送",
+                HexFormat.ofDelimiter(" ").withUpperCase().formatHex(Message));
         return success;
     }
 

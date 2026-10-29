@@ -7,6 +7,7 @@ import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.viewholder.BaseViewHolder;
 import com.zeus.tec.R;
 import com.zeus.tec.ui.GPR.GprProjectActivity;
+import com.zeus.tec.ui.GPR.GprProjectManagerActivity;
 import com.zeus.tec.ui.leida.LeidaDataCollectActivity;
 import com.zeus.tec.ui.leida.LeidaDataveiewActivity;
 import com.zeus.tec.ui.leida.MiraSampleActivity;
@@ -30,7 +31,7 @@ public class leidaListAdapter extends BaseQuickAdapter<FunctionItem, BaseViewHol
         List<FunctionItem> data = new ArrayList<>();
         data.add(new FunctionItem("采集运行", R.mipmap.collect, LeidaDataCollectActivity.class));
         //data.add(new FunctionItem("设备调试", R.mipmap.test_device, sampleTestActivity.class));
-        data.add(new FunctionItem("设备调试", R.mipmap.test_device, GprProjectActivity.class));
+        data.add(new FunctionItem("设备调试", R.mipmap.test_device, GprProjectManagerActivity.class));
         data.add(new FunctionItem("数据浏览", R.mipmap.view_data, LeidaDataveiewActivity.class));
         data.add(new FunctionItem("操作说明", R.mipmap.merge_data, leidaHelpActivity.class));
         data.add(new FunctionItem("系统设置", R.mipmap.ic_setting, SettingActivity.class));

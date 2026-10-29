@@ -313,6 +313,7 @@ public class GprProjectActivity extends AppCompatActivity {
                         gprCache.gprInfo = info;
                         saveLastInfo(info);
                         startActivity(new Intent(GprProjectActivity.this, GprCollectActivity.class));
+                        startActivity(new Intent(GprProjectActivity.this, GprCollectActivity.class));
                     }
                 } else if (dataCache.SettingStatus.SettingStatus == 0) {
                     fastToast.showToast("配置失败请重试");

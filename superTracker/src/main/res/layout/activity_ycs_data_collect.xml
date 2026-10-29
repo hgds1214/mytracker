@@ -47,7 +47,7 @@
                 android:text="显示日志"
                 android:textColor="#ffffffff"
                 android:textSize="15sp"
-                android:visibility="gone"
+                android:visibility="visible"
                 tools:visibility="visible" />
 
         </RelativeLayout>

@@ -3,6 +3,7 @@ package com.zeus.tec.ui.dpld;
 import static com.zeus.tec.model.dpld.GXA4002DaqConfig.loadConfig;
 import static com.zeus.tec.model.dpld.GXA4002DaqConfig.saveConfig;
 import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.AdapterView;
@@ -45,8 +46,18 @@ public class DpldSystemSettingActivity extends AppCompatActivity {
                 Toast.makeText(this, "保存失败：" + e.getMessage(), Toast.LENGTH_LONG).show();
             }
         });
+        findViewById(R.id.tv_system_title).setOnClickListener(v -> {
+            clickNumb++;
+            if (clickNumb > 4) {
+                FeedbackUtil.getInstance().doFeedback();
+                clickNumb = 0;
+                Intent intent  = new Intent(DpldSystemSettingActivity.this,GXA4002ConfigActivity.class);
+                startActivity(intent);
+            }
+        });
        // binding.btnSaveParams.setOnClickListener(view -> saveConfig(gxa4002DaqConfig,getSharedPreferences(GXA4002DaqConfig.SP_NAME, Context.MODE_PRIVATE)));
     }
+    private int clickNumb = 0;
     private void readConfigFromView() {
         gxa4002DaqConfig.DaqMode =rockTypeValues[binding.spTriggerMode.getSelectedItemPosition()] ;
         gxa4002DaqConfig.TrigerVoltage =Float.parseFloat(String.valueOf(binding.etTriggerVoltage.getText())) ;

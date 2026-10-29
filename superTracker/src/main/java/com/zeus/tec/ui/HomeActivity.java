@@ -76,6 +76,7 @@ public class HomeActivity extends AppCompatActivity {
         initView();
         getPermission();
 
+
         findViewById(R.id.device_list_txb).setOnClickListener(v -> {
             clickNumb++;
             if (clickNumb > 4) {

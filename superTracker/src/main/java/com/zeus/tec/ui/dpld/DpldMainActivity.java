@@ -74,7 +74,6 @@ public class DpldMainActivity extends AppCompatActivity {
             catch (Exception exception){
                 int a =0;
             }
-
         });
         recyclerView.setAdapter(functionListAdapter);
         binding.updateLl.setOnClickListener(v -> {

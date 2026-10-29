@@ -692,7 +692,7 @@ public class CmswCollectActivity extends AppCompatActivity implements View.OnCli
                                 chartList.get(0).invalidate();
                                 if (collectNumber<4){
                                     collectNumber++;
-                                    cmswCache.tcpClient.send(TcpClient.sendFrame(209,null));
+                                    cmswCache.tcpClient.send(TcpClient.sendFrame(CMD.CMD_SEND_DATA,null));
                                 }
                                 else if (collectNumber==4){
                                     collectNumber=0;
@@ -739,9 +739,20 @@ public class CmswCollectActivity extends AppCompatActivity implements View.OnCli
                         // 处理CMD_ACK_OK
                         break;
                     case CMD.CMD_SEND_DATA:
+//
+                    if (data.length == 0) {
                         superLogUtil.d("启动成功!");
-                        cmswCache.tcpClient.send(TcpClient.sendFrame(CMD.CMD_GET_PACK_DATA,null));
-                        break;
+                        cmswCache.tcpClient.send(TcpClient.sendFrame(CMD.CMD_GET_PACK_DATA, null));
+                    } else if (data.length == 1) {
+                        if (data[0] == 5) {
+                            ToastUtils.showLong("等待CH1触发");
+                        } else if (data[0] == 6) {
+                            ToastUtils.showLong("等待CH2触发");
+                        } else if (data[0] == 7) {
+                            ToastUtils.showLong("等待CH3触发");
+                        }
+                    }
+                    break;
                     case CMD.CMD_CONFIG:
                         ToastUtils.showLong("参数配置成功");
                         float elec = ByteBuffer.wrap(data).order(ByteOrder.LITTLE_ENDIAN).getFloat();

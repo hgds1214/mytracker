@@ -41,7 +41,6 @@ public class YcsMATestActivity extends AppCompatActivity {
         context = this;
         initView();
         initListence();
-
     }
 
     private void  initView (){
@@ -222,12 +221,7 @@ public class YcsMATestActivity extends AppCompatActivity {
             drawSample(testDataList);
            // iPointList.clickOn(currentPosition);
         });
-        binding.ycsBack.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                finish();
-            }
-        });
+        binding.ycsBack.setOnClickListener(v -> finish());
     }
 
     private void setSpinnerAdpater (Spinner spinner,String [] items){

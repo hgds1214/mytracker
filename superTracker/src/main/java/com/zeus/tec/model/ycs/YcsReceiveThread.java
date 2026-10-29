@@ -13,11 +13,13 @@ import androidx.annotation.NonNull;
 import com.blankj.utilcode.util.LogUtils;
 import com.zeus.tec.model.leida.main.MainCache;
 import com.zeus.tec.model.leida.main.PackageProperty;
+import com.zeus.tec.model.utils.log.SuperLogUtil;
 import com.zeus.tec.ui.leida.util.ConvertCode;
 
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.nio.ByteOrder;
+import java.util.HexFormat;
 
 public class YcsReceiveThread {
 
@@ -29,7 +31,7 @@ public class YcsReceiveThread {
     int No = 0;
     Context context;
     PackageProperty property = new PackageProperty();
-
+    public SuperLogUtil superLogUtil ;
     public YcsReceiveThread(int data_size, int TimeOut, int port, Context context){
         this.date_size = data_size;
         this.TimeOut = TimeOut;
@@ -82,8 +84,20 @@ public class YcsReceiveThread {
         byte[] buffer = new byte[date_size];
         try
         {
+
             DatagramPacket packet = new DatagramPacket(buffer,buffer.length);
             client.receive(packet);
+            int len = packet.getLength();
+//            superLogUtil.d("接收长度：" + len,
+//                    HexFormat.ofDelimiter(" ").withUpperCase().formatHex(packet.getData(),packet.getOffset(),packet.getOffset() + len));
+            if (len>500){
+                superLogUtil.d("收到:",len+"字节");
+            }
+            else {
+                            superLogUtil.d("接收长度：" + len,
+                    HexFormat.ofDelimiter(" ").withUpperCase().formatHex(packet.getData(),packet.getOffset(),packet.getOffset() + len));
+            }
+
             int size =  packet.getLength();
             byte[] c_short = new byte[2];
             int length = 0;

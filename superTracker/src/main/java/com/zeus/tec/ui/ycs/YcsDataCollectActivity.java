@@ -24,6 +24,7 @@ import com.zeus.tec.db.TrackerDBManager;
 import com.zeus.tec.model.leida.leida_info;
 import com.zeus.tec.model.leida.main.FileBean;
 import com.zeus.tec.model.utils.FeedbackUtil;
+import com.zeus.tec.model.utils.log.SuperLogUtil;
 import com.zeus.tec.model.ycs.YcsMainCache;
 import com.zeus.tec.model.ycs.YcsPoint;
 import com.zeus.tec.ui.leida.Apater.fileListAdapter;
@@ -70,10 +71,15 @@ public class YcsDataCollectActivity extends AppCompatActivity implements View.On
         } catch (IOException e) {
             e.printStackTrace();
         }
+        superLogUtil = new SuperLogUtil(this);
+
         cache.CreatSendSocket();
         cache.CreatReceiveThread(this);
+        cache.receive.superLogUtil = superLogUtil;
+        cache.superLogUtil = superLogUtil;
         Thread th = new Thread(this::RefreshStatus);
         th.start();
+
         Thread th1 = new Thread(() -> {
             try {
                 byte[] buffer = new byte[1024];
@@ -92,7 +98,9 @@ public class YcsDataCollectActivity extends AppCompatActivity implements View.On
             }
         });
         th1.start();
+
         initListener();
+
     }
 
     @Override
@@ -151,6 +159,7 @@ public class YcsDataCollectActivity extends AppCompatActivity implements View.On
         binding.tvDelete.setOnClickListener(this);
         binding.ivBack.setOnClickListener(this);
         binding.maTestBtn.setOnClickListener(this);
+        binding.tvShowDebug.setOnClickListener(this);
     }
 
     private void step_1() {
@@ -414,9 +423,13 @@ public class YcsDataCollectActivity extends AppCompatActivity implements View.On
                 finish();
                 break;
             }
+            case R.id.tv_show_debug:{
+                superLogUtil.show();
+                break;
+            }
         }
     }
-
+    private SuperLogUtil superLogUtil;
     private boolean isignore = false;
 
     private void stringToTimestampSeconds() {
@@ -740,15 +753,21 @@ public class YcsDataCollectActivity extends AppCompatActivity implements View.On
             }
         } else {
             ((Activity) context1).runOnUiThread(() -> {
+                if (numberOfFailures<2)
+                {
+                    numberOfFailures++;
+                    return;
+                }
                 binding.ivStep1.setState(3);
                 binding.tvStep1Text.setText("设备连接失败,请检查手机热点是否打开");
                 binding.startButton.setEnabled(false);
                 binding.tvBuildProgram.setEnabled(false);
+                numberOfFailures=0;
                 // binding.tvPoint.setEnabled(false);
             });
         }
     }
-
+    private int numberOfFailures =0;
     private void StartWork() {
         RefreshStatus();
         if (cache.DeviceStatus != null) {

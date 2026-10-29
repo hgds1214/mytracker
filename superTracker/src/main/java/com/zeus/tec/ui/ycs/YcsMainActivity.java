@@ -73,7 +73,6 @@ public class YcsMainActivity extends AppCompatActivity {
             } catch (Exception exception) {
                 int a = 0;
             }
-
         });
         recyclerView.setAdapter(mainListAdapter);
         binding.updateLl.setOnClickListener(v -> {
