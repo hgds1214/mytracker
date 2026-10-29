@@ -148,7 +148,7 @@ public class GprProjectManagerActivity extends Activity {
     protected void openAnalysis(GprProjectStore.Project p, File dzt) {
         if (!dzt.isFile()) { toast("数据文件已不存在，请刷新"); return; }
         Intent intent = new Intent();
-        intent.setClassName(this, "com.zeus.tec.ui.GPR.GprReviewActivity");
+        intent.setClass(this, com.zeus.tec.ui.GPR.analysis.GprAnalysisActivity.class);
         intent.putExtra(EXTRA_FILE_PATH, dzt.getAbsolutePath());
         intent.putExtra(EXTRA_PROJECT_PATH, p.folder.getAbsolutePath());
         intent.putExtra("projectName", p.name);
