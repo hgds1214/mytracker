@@ -18,7 +18,6 @@ public class SegmentAmplifier {
      */
     public static double[] buildGainTable(double targetGain) {
         double[] gains = new double[SEGMENT_COUNT];
-
         for (int i = 1; i <= SEGMENT_COUNT; i++) {
             if (i <= 3) {
                 gains[i - 1] = 1.0;
@@ -31,7 +30,6 @@ public class SegmentAmplifier {
                 gains[i - 1] = 1.0 + (targetGain - 1.0) * s;
             }
         }
-
         return gains;
     }
 
