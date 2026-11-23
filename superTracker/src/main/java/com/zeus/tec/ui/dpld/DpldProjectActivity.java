@@ -17,7 +17,9 @@ import android.provider.MediaStore;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.View;
+import android.widget.Button;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.result.ActivityResultLauncher;
@@ -40,26 +42,20 @@ import com.blankj.utilcode.util.ToastUtils;
 import com.google.gson.Gson;
 import com.zeus.tec.R;
 import com.zeus.tec.databinding.ActivityDpldProjectBinding;
-import com.zeus.tec.db.TrackerDBManager;
+
 import com.zeus.tec.model.dpld.DpldProjectInfo;
-import com.zeus.tec.model.dpld.GXA4002DaqConfig;
-import com.zeus.tec.model.tracker.DrillHoleInfo;
 import com.zeus.tec.model.utils.FeedbackUtil;
 import com.zeus.tec.ui.HomeActivity;
 import com.zeus.tec.ui.base.BaseActivity;
 import com.zeus.tec.ui.dpld.utils.DpldCache;
 import com.zeus.tec.ui.leida.util.IOtool;
-import com.zeus.tec.ui.maoganDataUpload.MaoganMainActivity;
-import com.zeus.tec.ui.tracker.DataCollectActivity;
-import com.zeus.tec.ui.tracker.DrillInfoEditActivity;
-import com.zeus.tec.ui.tracker.ProjectInfoEditActivity;
-import com.zeus.tec.ui.tracker.VirtualCollectActivity;
 import com.zeus.tec.ui.tracker.util.TextHelper;
 import com.zeus.tec.util.SPUtil;
 
 import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.Locale;
 
 public class DpldProjectActivity extends BaseActivity {
 
@@ -67,6 +63,11 @@ public class DpldProjectActivity extends BaseActivity {
     private ActivityResultLauncher<Intent> resultLauncher;
     Context context ;
     File picfile = new File(PathUtils.getExternalAppFilesPath()+ File.separator+ "picData" + File.separator + "tmp.png");
+    private Button btnCaptureProjectVideo;
+    private TextView tvProjectVideoStatus;
+    private Button btnNext;
+    private String projectVideoPath;
+    private long projectVideoDurationMs;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -76,6 +77,11 @@ public class DpldProjectActivity extends BaseActivity {
         getPermission();
         SPUtil.init(this,"DPLD");
         InitUi();
+
+        Bundle bundle = new Bundle();
+        bundle.putString("draftProjectVideoPath",picfile.getPath().replace("tmp.png","video.mp4"));
+        bundle.putLong("draftProjectVideoDurationMs",5000);
+        setupProjectVideo(bundle);
         binding.tvCapture.setOnClickListener( v-> {
             FeedbackUtil.getInstance().doFeedback();
             try {
@@ -169,9 +175,11 @@ public class DpldProjectActivity extends BaseActivity {
                         }
                         dpldCache.dpldDrillFilePath = projectRoot +File.separator +binding.edtDrillHoleId.getText();
                         String filePath = dpldCache.dpldDrillFilePath + File.separator + "scene.png";
+                        String videoPath = dpldCache.dpldDrillFilePath + File.separator + "liveVideo.mp4";
                         if (!ImageUtils.save(shotPicture, filePath, Bitmap.CompressFormat.PNG)) {
                             LogUtils.e("保存图片失败：" + filePath);
                         }
+                        FileUtils.copy(picfile.getPath().replace("tmp.png","tmpVideo.mp4"),videoPath);
                         DpldProjectInfo dpldProjectInfo = new DpldProjectInfo();
                         dpldProjectInfo.projectName = project;
                         dpldProjectInfo.lotNumber = lotNumber;
@@ -330,6 +338,86 @@ public class DpldProjectActivity extends BaseActivity {
             tv.setTextColor(Color.WHITE);
             tv.setCompoundDrawablePadding(ConvertUtils.dp2px(0));
             tv.setCompoundDrawablesRelativeWithIntrinsicBounds(0, R.mipmap.leida_divice, 0, 0);
+        }
+    }
+
+    private final ActivityResultLauncher<Intent> captureProjectVideo =
+            registerForActivityResult(
+                    new ActivityResultContracts.StartActivityForResult(), result -> {
+                        Intent data = result.getData();
+                        if (result.getResultCode() != RESULT_OK || data == null) {
+                            updateProjectVideoState();
+                            return;
+                        }
+
+                        String newPath = data.getStringExtra(ProjectVideoCaptureActivity.EXTRA_VIDEO_PATH);
+                        long durationMs = data.getLongExtra(
+                                ProjectVideoCaptureActivity.EXTRA_DURATION_MS, 0);
+                        if (!isValidDraft(newPath, durationMs)) {
+                            updateProjectVideoState();
+                            Toast.makeText(this, "视频文件不可用，请重拍", Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+                        String previousPath = projectVideoPath;
+                        projectVideoPath = newPath;
+                        projectVideoDurationMs = durationMs;
+                        if (previousPath != null && !previousPath.equals(newPath)) {
+                            // 此处只删除拍摄页返回的旧草稿，已归档的视频不传回此变量。
+                            new File(previousPath).delete();
+                        }
+                        updateProjectVideoState();
+                    });
+    // 在已有的 onCreate() 内，于 setContentView() 之后调用。
+    private void setupProjectVideo(Bundle savedState) {
+        try {
+            btnCaptureProjectVideo = findViewById(R.id.btnCaptureProjectVideo);
+            tvProjectVideoStatus = findViewById(R.id.tvProjectVideoStatus);
+            // btnNext = findViewById(R.id.btnNext);
+
+            if (savedState != null) {
+                projectVideoPath = savedState.getString("draftProjectVideoPath");
+                projectVideoDurationMs = savedState.getLong("draftProjectVideoDurationMs");
+            }
+            btnCaptureProjectVideo.setOnClickListener(view -> captureProjectVideo.launch(
+                    new Intent(this, ProjectVideoCaptureActivity.class)));
+            updateProjectVideoState();
+        }catch (Exception ex){
+            ToastUtils.showLong(ex.getMessage());
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        updateProjectVideoState();
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        outState.putString("draftProjectVideoPath", projectVideoPath);
+        outState.putLong("draftProjectVideoDurationMs", projectVideoDurationMs);
+        super.onSaveInstanceState(outState);
+    }
+
+    private static boolean isValidDraft(String path, long durationMs) {
+        if (path == null || durationMs < 5000) {
+            return false;
+        }
+        File file = new File(path);
+        return file.isFile() && file.length() > 0;
+    }
+
+    private void updateProjectVideoState() {
+        try {
+            boolean ready = isValidDraft(projectVideoPath, projectVideoDurationMs);
+         //   btnNext.setEnabled(ready); // 已有表单启用条件时，将 ready 与原条件做 &&。
+            btnCaptureProjectVideo.setText(ready ? "重新拍摄" : "拍摄现场视频");
+            tvProjectVideoStatus.setText(ready
+                    ? String.format(Locale.getDefault(), "已拍摄 · %.1f 秒",
+                    projectVideoDurationMs / 1000.0)
+                    : "请拍摄至少 5 秒现场视频");
+        } catch (Exception e) {
+            throw new RuntimeException(e);
         }
     }
 }

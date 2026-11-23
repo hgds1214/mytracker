@@ -773,7 +773,6 @@ public class YcsDataCollectActivity extends AppCompatActivity implements View.On
         if (cache.DeviceStatus != null) {
             if (cache.DeviceStatus.status == 1) {
                 Toast.makeText(this, "设备正在工作中，无法请求！", Toast.LENGTH_SHORT).show();
-
                 binding.tvDataManage.setEnabled(false);
                 binding.tvStatus.setText("正在运行");
                 binding.tvPoint.setEnabled(true);
@@ -784,7 +783,6 @@ public class YcsDataCollectActivity extends AppCompatActivity implements View.On
                     binding.startButton.setText("停止采集");
                     binding.tvPoint.setEnabled(true);
                     binding.tvStatus.setText("正在运行");
-
                     binding.tvDataManage.setEnabled(false);
                 } else {
                     Toast.makeText(this, "开始工作请求失败！", Toast.LENGTH_SHORT).show();

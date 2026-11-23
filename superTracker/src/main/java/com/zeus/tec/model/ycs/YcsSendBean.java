@@ -1,5 +1,6 @@
 package com.zeus.tec.model.ycs;
 
+import android.os.Build;
 import android.widget.Toast;
 
 import com.blankj.utilcode.util.ToastUtils;
@@ -303,8 +304,10 @@ public class YcsSendBean {
                 }
             }
         }
-        cache.superLogUtil.d("发送",
-                HexFormat.ofDelimiter(" ").withUpperCase().formatHex(Message));
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            cache.superLogUtil.d("发送",
+                    HexFormat.ofDelimiter(" ").withUpperCase().formatHex(Message));
+        }
         return success;
     }
 

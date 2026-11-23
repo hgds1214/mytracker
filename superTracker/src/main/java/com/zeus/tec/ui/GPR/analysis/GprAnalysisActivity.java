@@ -29,7 +29,9 @@ public final class GprAnalysisActivity extends Activity {
     private GrayRadarView radar;
     private TextView meta,status,viewLabel;
     private ProgressBar progress;
-    private Button apply,cancel,toggle;
+    private Button apply,cancel,toggle,save;
+    private ProcessingPipeline.Params completedParams;
+    private volatile boolean saving;
     private SeekBar position;
     private boolean busy,showProcessed,normalizing,dirty,stopRequested;
     private double contrast=1;
@@ -44,7 +46,6 @@ public final class GprAnalysisActivity extends Activity {
     private Button button(String s,boolean accent){Button b=new Button(this);b.setText(s);b.setTextSize(12);b.setTextColor(accent?BG:TEXT);
         b.setAllCaps(false);b.setMinWidth(0);b.setMinimumWidth(0);b.setPadding(dp(12),0,dp(12),0);b.setBackground(surface(accent?ACCENT:0xff243746));return b;}
     private void addButton(LinearLayout l,Button b){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-2,dp(40));p.setMargins(dp(4),0,dp(4),0);l.addView(b,p);}
-
     @Override protected void onCreate(Bundle state){
         super.onCreate(state);getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);
         if(state!=null){params.bandpass=state.getBoolean("bp",true);params.dewow=state.getBoolean("dw",true);
@@ -70,7 +71,7 @@ public final class GprAnalysisActivity extends Activity {
             }catch(Exception e){close(opened);main.post(()->{if(alive()){setBusy(false);error(e.getMessage());}});}
         });
     }
-    private void build(){
+        private void build(){
         LinearLayout root=column();root.setPadding(dp(16),dp(10),dp(16),dp(10));root.setBackgroundColor(BG);setContentView(root);
         LinearLayout top=row();Button back=button("‹ 返回",false);addButton(top,back);back.setOnClickListener(v->finish());
         TextView title=text("雷达数据分析",22,TEXT);LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(0,-2,1);tp.setMargins(dp(14),0,0,0);top.addView(title,tp);
@@ -87,7 +88,7 @@ public final class GprAnalysisActivity extends Activity {
         radar=new GrayRadarView(this);chart.addView(radar,new LinearLayout.LayoutParams(-1,0,1));radar.setListener((s,n)->scheduleRender());
         position=new SeekBar(this);position.setMax(10000);chart.addView(position,new LinearLayout.LayoutParams(-1,dp(26)));
         position.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){public void onStartTrackingTouch(SeekBar b){}public void onStopTrackingTouch(SeekBar b){}
-            public void onProgressChanged(SeekBar b,int p,boolean user){if(user&&raw!=null)radar.setWindow((int)((long)(raw.traces-radar.count())*p/10000),radar.count(),true);}});
+        public void onProgressChanged(SeekBar b,int p,boolean user){if(user&&raw!=null)radar.setWindow((int)((long)(raw.traces-radar.count())*p/10000),radar.count(),true);}});
         TextView hint=text("拖动平移 · 双指缩放 · 点击选道 · 全览时抽道，放大查看细节",10,MUTED);chart.addView(hint);
         ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);LinearLayout.LayoutParams sp=landscape?new LinearLayout.LayoutParams(dp(264),-1):new LinearLayout.LayoutParams(-1,dp(224));
         sp.setMargins(landscape?dp(12):0,landscape?0:dp(8),0,0);body.addView(scroll,sp);
@@ -110,7 +111,8 @@ public final class GprAnalysisActivity extends Activity {
         contrastBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){public void onStartTrackingTouch(SeekBar s){}public void onStopTrackingTouch(SeekBar s){}
             public void onProgressChanged(SeekBar s,int p,boolean user){contrast=Math.pow(4,(p-50)/50.0);if(user)scheduleRender();}});
         LinearLayout footer=row();footer.setPadding(0,dp(10),0,0);status=text("正在准备…",11,MUTED);footer.addView(status,new LinearLayout.LayoutParams(0,-2,1));
-        cancel=button("取消",false);addButton(footer,cancel);cancel.setVisibility(View.GONE);cancel.setOnClickListener(v->{stopRequested=true;cancel.setEnabled(false);status.setText("正在取消，保留上次结果…");if(processing!=null)processing.cancel(true);});
+        cancel=button("取消",false);addButton(footer,cancel);cancel.setVisibility(View.GONE);cancel.setOnClickListener(v->{stopRequested=true;cancel.setEnabled(false);status.setText(saving?"正在取消保存…":"正在取消，保留上次结果…");if(processing!=null)processing.cancel(true);});
+        save=button("保存 DZT",false);addButton(footer,save);save.setEnabled(false);save.setOnClickListener(v->saveDzt());
         apply=button("运行处理",true);addButton(footer,apply);apply.setOnClickListener(v->runProcessing());root.addView(footer);
         progress=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);progress.setMax(100);root.addView(progress,new LinearLayout.LayoutParams(-1,dp(4)));updateSummaries();
     }
@@ -151,7 +153,7 @@ public final class GprAnalysisActivity extends Activity {
             }catch(Exception e){fa.setError(e.getMessage()==null?"请输入有效参数":e.getMessage());}
         }));dialog.show();
     }
-    private void setBusy(boolean on){busy=on;apply.setEnabled(!on&&raw!=null);for(View v:parameterControls)v.setEnabled(!on&&raw!=null);
+    private void setBusy(boolean on){busy=on;apply.setEnabled(!on&&raw!=null);save.setEnabled(!on&&processed!=null);for(View v:parameterControls)v.setEnabled(!on&&raw!=null);
         cancel.setVisibility(on&&raw!=null?View.VISIBLE:View.GONE);cancel.setEnabled(true);progress.setVisibility(on?View.VISIBLE:View.GONE);}
     private void runProcessing(){
         if(busy||raw==null)return;ProcessingPipeline.Params snapshot=params.copy();
@@ -160,13 +162,56 @@ public final class GprAnalysisActivity extends Activity {
         // execute wrapper always runs its finally, even if the Future is cancelled before task starts.
         FutureTask<Void> task=new FutureTask<>(()->{
             TraceFile result=ProcessingPipeline.process(raw,snapshot,session,p->main.post(()->{if(alive()&&!stopRequested){progress.setProgress(p);status.setText("完整数据处理 "+p+"%");}}));
-            main.post(()->{if(!alive()||stopRequested){closeDelete(result);return;}TraceFile old=processed;processed=result;showProcessed=true;dirty=false;
-                closeDelete(old);toggle.setEnabled(true);status.setText("处理完成 · 原始DZT已保留");refresh();});return null;});
+            main.post(()->{if(!alive()||stopRequested){closeDelete(result);return;}TraceFile old=processed;processed=result;showProcessed=true;dirty=false;completedParams=snapshot.copy();
+                closeDelete(old);toggle.setEnabled(true);status.setText("处理完成 · 点击保存 DZT 导出结果");refresh();});return null;});
         processing=task;
         io.execute(()->{try{task.run();task.get();}
             catch(CancellationException e){main.post(()->{if(alive())status.setText("已取消；保留原始数据和上次结果");});}
             catch(Exception e){Throwable cause=e.getCause()==null?e:e.getCause();main.post(()->{if(alive())error(cause.getMessage());});}
             finally{main.post(()->{if(alive())setBusy(false);});}});
+    }
+    private String completedMetadata() throws org.json.JSONException {
+        ProcessingPipeline.Params p=completedParams;
+        if(p==null)throw new IllegalStateException("没有可保存的处理结果");
+        org.json.JSONObject j=new org.json.JSONObject();
+        j.put("sourceFile",raw.file.getName());j.put("samples",raw.samples);j.put("traces",raw.traces);
+        j.put("rangeNs",raw.rangeNs);j.put("dtNs",raw.dtNs());
+        j.put("bandpassEnabled",p.bandpass);j.put("lowMHz",p.lowMHz);j.put("highMHz",p.highMHz);j.put("order",p.order);
+        j.put("dewowEnabled",p.dewow);j.put("dewowWindowNs",p.windowNs);j.put("matlabDewow",p.matlabDewow);
+        j.put("backgroundEnabled",p.background);j.put("backgroundTraces",p.backgroundTraces);
+        j.put("gainEnabled",p.gain);j.put("gainPerNs",p.gainPerNs);
+        j.put("displayNormalizationApplied",false);return j.toString();
+    }
+    private void saveDzt(){
+        if(busy||processed==null)return;
+        final String metadata;
+        try{metadata=completedMetadata();}catch(Exception e){error(e.getMessage());return;}
+        if(dirty){new AlertDialog.Builder(this).setTitle("保存上次已完成的结果？")
+            .setMessage("参数已修改但尚未重新运行。本次保存上次运行的结果及当时参数。")
+            .setNegativeButton("取消",null).setPositiveButton("保存已有结果",(d,w)->exportDzt(metadata)).show();}
+        else exportDzt(metadata);
+    }
+    private void exportDzt(String metadata){
+        if(busy||processed==null)return;
+        final TraceFile result=processed;saving=true;setBusy(true);stopRequested=false;
+        progress.setIndeterminate(false);progress.setProgress(0);status.setText("正在保存完整处理结果…");
+        final java.util.concurrent.atomic.AtomicReference<DztResultWriter.Result> committed=new java.util.concurrent.atomic.AtomicReference<>();
+        FutureTask<Void> task=new FutureTask<>(()->{
+            DztResultWriter.Result saved=DztResultWriter.save(raw,result,metadata,p->main.post(()->{
+                if(alive()&&!stopRequested){progress.setProgress(p);status.setText("保存 DZT "+p+"%");}}));
+            committed.set(saved);return null;
+        });
+        processing=task;
+        io.execute(()->{try{task.run();task.get();}
+            catch(CancellationException e){main.post(()->{if(alive()&&committed.get()==null)status.setText("保存已取消，未生成结果文件");});}
+            catch(Exception e){Throwable cause=e.getCause()==null?e:e.getCause();main.post(()->{if(alive())error(cause.getMessage());});}
+            finally{main.post(()->{if(alive()){
+                saving=false;setBusy(false);DztResultWriter.Result saved=committed.get();
+                if(saved!=null){status.setText("已保存："+saved.dzt.getName());
+                    new AlertDialog.Builder(this).setTitle("DZT已保存")
+                        .setMessage(saved.dzt.getAbsolutePath()+"\n\n已保存完整测线，与原始数据位于同一目录；处理参数及振幅换算系数保存在同名 processing.json。")
+                        .setPositiveButton("确定",null).show();}
+            }});}});
     }
     private void refresh(){
         toggle.setText(showProcessed?"查看原始数据":"查看处理结果");viewLabel.setText((showProcessed?"处理结果":"原始数据")+" · 灰度"+(dirty&&showProcessed?" · 参数待更新":""));scheduleRender();

@@ -3,6 +3,7 @@ package com.zeus.tec.model.ycs;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.nfc.Tag;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Message;
 import android.util.Log;
@@ -90,13 +91,15 @@ public class YcsReceiveThread {
             int len = packet.getLength();
 //            superLogUtil.d("接收长度：" + len,
 //                    HexFormat.ofDelimiter(" ").withUpperCase().formatHex(packet.getData(),packet.getOffset(),packet.getOffset() + len));
-            if (len>500){
-                superLogUtil.d("收到:",len+"字节");
-            }
-            else {
-                            superLogUtil.d("接收长度：" + len,
-                    HexFormat.ofDelimiter(" ").withUpperCase().formatHex(packet.getData(),packet.getOffset(),packet.getOffset() + len));
-            }
+//            if (len>500){
+//                superLogUtil.d("收到:",len+"字节");
+//            }
+//            else {
+//                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+//                    superLogUtil.d("接收长度：" + len,
+//            HexFormat.ofDelimiter(" ").withUpperCase().formatHex(packet.getData(),packet.getOffset(),packet.getOffset() + len));
+//                }
+//            }
 
             int size =  packet.getLength();
             byte[] c_short = new byte[2];

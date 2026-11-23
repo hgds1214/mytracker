@@ -1,12 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:background="@drawable/top_bluebg_for_edit"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    >
+    android:background="@drawable/top_bluebg_for_edit">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -15,10 +13,12 @@
         android:gravity="center_horizontal"
         android:orientation="vertical"
         tools:context="com.zeus.tec.ui.HomeActivity">
+
         <RelativeLayout
             android:layout_width="match_parent"
             android:layout_height="40dp"
             android:layout_marginTop="16dp">
+
             <ImageView
                 android:id="@+id/iv_back"
                 android:layout_width="wrap_content"
@@ -26,12 +26,13 @@
                 android:layout_centerVertical="true"
                 android:padding="5dp"
                 android:src="@mipmap/white_arrow_left" />
+
             <TextView
                 android:id="@+id/tvTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_centerInParent="true"
-                android:text="钻孔雷达瞬变一体化采集"
+                android:text="采集运行"
                 android:textColor="#ffffffff"
                 android:textSize="17sp" />
 
@@ -40,21 +41,23 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_alignParentRight="true"
-                android:layout_centerVertical="true"
+                android:layout_marginEnd="11dp"
+                android:layout_marginRight="78dp"
+                android:layout_toStartOf="@+id/tv_set_Device"
                 android:text="显示日志"
                 android:textColor="#ffffffff"
                 android:textSize="15sp"
-                android:visibility="gone"
+                android:visibility="visible"
                 tools:visibility="visible" />
 
             <TextView
                 android:id="@+id/tv_set_Device"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginRight="-3dp"
                 android:layout_alignParentRight="true"
-                android:paddingRight="10dp"
+                android:layout_marginRight="-3dp"
                 android:gravity="right"
+                android:paddingRight="10dp"
                 android:text="设备配置"
                 android:textColor="#ffffffff"
                 android:textSize="15sp"
@@ -78,15 +81,16 @@
                 android:layout_width="18dp"
                 android:layout_height="18dp"
                 android:layout_marginLeft="16dp"
-                android:visibility="gone"
-                android:src="@mipmap/ic_power_low" />
+                android:src="@mipmap/ic_power_low"
+                android:visibility="gone" />
+
             <ImageView
                 android:id="@+id/iv_alarm"
                 android:layout_width="18dp"
                 android:layout_height="18dp"
                 android:layout_marginLeft="16dp"
-                android:visibility="visible"
-                android:src="@mipmap/ic_horn" />
+                android:src="@mipmap/ic_horn"
+                android:visibility="visible" />
 
             <TextView
                 android:id="@+id/tv_power"
@@ -94,18 +98,18 @@
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="4dp"
                 android:text="低电量红色告警！"
-                android:visibility="gone"
                 android:textColor="#ffff4c00"
-                android:textSize="14sp" />
+                android:textSize="14sp"
+                android:visibility="gone" />
+
             <com.zeus.tec.model.utils.MarqueeTextView
                 android:id="@+id/tv_get_data"
                 android:layout_width="0dp"
+                android:layout_height="match_parent"
                 android:layout_weight="1"
                 android:paddingLeft="10dp"
-                android:layout_height="match_parent"
                 android:text="@string/alram_msg"
-                android:textColor="#000000"
-                />
+                android:textColor="#000000" />
 
 
         </LinearLayout>
@@ -281,6 +285,20 @@
         </LinearLayout>
 
 
+        <ProgressBar
+            android:id="@+id/progressBar"
+            style="@android:style/Widget.Holo.Light.ProgressBar.Horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginLeft="10dp"
+            android:layout_marginRight="10dp"
+            android:indeterminate="false"
+            android:max="100"
+            android:progress="0"
+            android:visibility="gone" />
+
+
         <FrameLayout
             android:id="@+id/flStep"
             android:layout_width="match_parent"
@@ -342,19 +360,6 @@
                     android:text="正在检测设备连接"
                     android:textColor="#222222"
                     android:textSize="15sp" />
-                <ProgressBar
-                    android:id="@+id/progressBar"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:layout_marginLeft="10dp"
-                    android:layout_marginRight="10dp"
-                    android:indeterminate="false"
-
-                    style="@android:style/Widget.Holo.Light.ProgressBar.Horizontal"
-                    android:max="100"
-                    android:progress="0"
-                    android:visibility="gone" />
 
 
             </LinearLayout>
@@ -476,9 +481,9 @@
         <LinearLayout
             android:id="@+id/svCharts"
             android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:layout_marginBottom="60dp"
-           android:padding="12dp"
-            android:layout_height="wrap_content">
+            android:padding="12dp">
 
             <RelativeLayout
                 android:layout_width="match_parent"
@@ -486,51 +491,54 @@
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:orientation="horizontal"
+                    android:layout_height="wrap_content"
 
-                    android:layout_height="wrap_content">
+                    android:orientation="horizontal">
+
                     <TextView
                         android:id="@+id/tv_program_paramter"
                         android:layout_width="match_parent"
-                        android:layout_weight="1"
                         android:layout_height="wrap_content"
+                        android:layout_marginRight="5dp"
+                        android:layout_weight="1"
                         android:background="@drawable/btn_collect_bg"
                         android:gravity="center"
-                        android:layout_marginRight="5dp"
                         android:text="项目配置"
                         android:textColor="#ffffff"
                         android:textSize="20dp"></TextView>
+
                     <TextView
                         android:id="@+id/tv_point_record"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/btn_finish_bg"
                         android:layout_weight="1"
+                        android:background="@drawable/btn_finish_bg"
                         android:gravity="center"
                         android:text="打点记录"
                         android:textColor="#000000"
-                        android:textSize="20dp"/>
+                        android:textSize="20dp" />
                 </LinearLayout>
 
                 <ScrollView
-                    android:visibility="visible"
                     android:layout_width="match_parent"
-                    android:layout_marginTop="35dp"
                     android:layout_height="wrap_content"
-                    tools:visibility="visible"
-                    >
+                    android:layout_marginTop="35dp"
+                    android:visibility="visible"
+                    tools:visibility="visible">
+
                     <LinearLayout
+                        android:id="@+id/lay_program_paramter"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:padding="12dp"
-                        android:id="@+id/lay_program_paramter"
                         android:layout_marginTop="0dp"
+                        android:background="@drawable/bg_white"
                         android:orientation="vertical"
-                        android:background="@drawable/bg_white">
+                        android:padding="12dp">
+
                         <LinearLayout
                             android:layout_width="match_parent"
-                            android:orientation="horizontal"
-                            android:layout_height="30dp">
+                            android:layout_height="30dp"
+                            android:orientation="horizontal">
 
                             <TextView
                                 android:layout_width="wrap_content"
@@ -541,25 +549,25 @@
                                 android:textColor="#ff222222"
                                 android:textSize="15sp"
                                 android:textStyle="bold" />
+
                             <TextView
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
-                                android:layout_weight="1"
-                                ></TextView>
+                                android:layout_weight="1"></TextView>
 
                             <TextView
                                 android:id="@+id/tv_build_program"
                                 android:layout_width="70dp"
                                 android:layout_height="30dp"
-                                android:text="新建项目"
+                                android:layout_gravity="right"
                                 android:layout_marginLeft="160dp"
+                                android:background="@drawable/btn_collect_bg"
+                                android:gravity="center"
+                                android:paddingRight="5dp"
+                                android:text="新建项目"
                                 android:textColor="#ffffff"
                                 android:textSize="14dp"
                                 android:textStyle="italic"
-                                android:background="@drawable/btn_collect_bg"
-                                android:gravity="center"
-                                android:layout_gravity="right"
-                                android:paddingRight="5dp"
 
                                 />
                         </LinearLayout>
@@ -568,7 +576,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="0.5dp"
                             android:layout_marginTop="10dp"
-                            android:background="#E5E5E5"/>
+                            android:background="#E5E5E5" />
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -587,15 +595,14 @@
                             <TextView
                                 android:id="@+id/tv_Project_Name"
                                 android:layout_width="0dp"
+                                android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:gravity="right"
-                                android:layout_height="wrap_content"
-                                android:text=""
-                                android:textColorHint="#55222222"
                                 android:hint="项目名称缺失"
+                                android:text=""
                                 android:textColor="#ff222222"
-                                android:textSize="14sp"
-                                />
+                                android:textColorHint="#55222222"
+                                android:textSize="14sp" />
                         </LinearLayout>
 
                         <LinearLayout
@@ -603,25 +610,25 @@
                             android:layout_height="30dp"
                             android:gravity="bottom"
                             android:orientation="horizontal">
+
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="创建时间"
                                 android:textColor="#ff606060"
-                                android:textSize="14sp"
-                                />
+                                android:textSize="14sp" />
+
                             <TextView
                                 android:id="@+id/tv_CreatTime"
                                 android:layout_width="0dp"
+                                android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:gravity="right"
-                                android:layout_height="wrap_content"
-                                android:text=""
                                 android:hint="时间文件缺失"
-                                android:textColorHint="#55222222"
+                                android:text=""
                                 android:textColor="#ff222222"
-                                android:textSize="14sp"
-                                />
+                                android:textColorHint="#55222222"
+                                android:textSize="14sp" />
                         </LinearLayout>
 
                         <LinearLayout
@@ -629,25 +636,25 @@
                             android:layout_height="30dp"
                             android:gravity="bottom"
                             android:orientation="horizontal">
+
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="打点距离"
-                                android:textColorHint="#55222222"
                                 android:textColor="#ff606060"
-                                android:textSize="14sp"
-                                />
+                                android:textColorHint="#55222222"
+                                android:textSize="14sp" />
+
                             <TextView
                                 android:id="@+id/tv_pointDistance"
                                 android:layout_width="0dp"
+                                android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:gravity="right"
-                                android:layout_height="wrap_content"
                                 android:hint="打点距离缺失"
-                                android:textColorHint="#55222222"
                                 android:textColor="#ff222222"
-                                android:textSize="14sp"
-                                />
+                                android:textColorHint="#55222222"
+                                android:textSize="14sp" />
                         </LinearLayout>
 
                         <LinearLayout
@@ -655,24 +662,24 @@
                             android:layout_height="30dp"
                             android:gravity="bottom"
                             android:orientation="horizontal">
+
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="采集点数"
                                 android:textColor="#ff606060"
-                                android:textSize="14sp"
-                                />
+                                android:textSize="14sp" />
+
                             <TextView
                                 android:id="@+id/tv_pointNumber"
                                 android:layout_width="0dp"
+                                android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:gravity="right"
-                                android:layout_height="wrap_content"
                                 android:hint="采集点数缺失"
-                                android:textColorHint="#55222222"
                                 android:textColor="#ff222222"
-                                android:textSize="14sp"
-                                />
+                                android:textColorHint="#55222222"
+                                android:textSize="14sp" />
                         </LinearLayout>
 
                         <LinearLayout
@@ -680,25 +687,25 @@
                             android:layout_height="30dp"
                             android:gravity="bottom"
                             android:orientation="horizontal">
+
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="叠加次数"
                                 android:textColor="#ff606060"
-                                android:textSize="14sp"
-                                />
+                                android:textSize="14sp" />
+
                             <TextView
                                 android:id="@+id/tv_OverLayNumber"
                                 android:layout_width="0dp"
+                                android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:gravity="right"
-                                android:layout_height="wrap_content"
-                                android:text=""
                                 android:hint="叠加次数缺失"
-                                android:textColorHint="#55222222"
+                                android:text=""
                                 android:textColor="#ff222222"
-                                android:textSize="14sp"
-                                />
+                                android:textColorHint="#55222222"
+                                android:textSize="14sp" />
                         </LinearLayout>
 
                         <LinearLayout
@@ -706,25 +713,25 @@
                             android:layout_height="30dp"
                             android:gravity="bottom"
                             android:orientation="horizontal">
+
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="延迟点数"
                                 android:textColor="#ff606060"
-                                android:textSize="14sp"
-                                />
+                                android:textSize="14sp" />
+
                             <TextView
                                 android:id="@+id/tv_Delay"
                                 android:layout_width="0dp"
+                                android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:gravity="right"
-                                android:layout_height="wrap_content"
-                                android:text=""
                                 android:hint="延迟点数缺失"
-                                android:textColorHint="#55222222"
+                                android:text=""
                                 android:textColor="#ff222222"
-                                android:textSize="14sp"
-                                />
+                                android:textColorHint="#55222222"
+                                android:textSize="14sp" />
                         </LinearLayout>
 
                         <LinearLayout
@@ -732,25 +739,25 @@
                             android:layout_height="30dp"
                             android:gravity="bottom"
                             android:orientation="horizontal">
+
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="放大倍数"
                                 android:textColor="#ff606060"
-                                android:textSize="14sp"
-                                />
+                                android:textSize="14sp" />
+
                             <TextView
                                 android:id="@+id/tv_Amp11"
                                 android:layout_width="0dp"
+                                android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:gravity="right"
-                                android:layout_height="wrap_content"
-                                android:text=""
                                 android:hint="放大倍数缺失"
-                                android:textColorHint="#55222222"
+                                android:text=""
                                 android:textColor="#ff222222"
-                                android:textSize="14sp"
-                                />
+                                android:textColorHint="#55222222"
+                                android:textSize="14sp" />
                         </LinearLayout>
 
                         <LinearLayout
@@ -758,13 +765,13 @@
                             android:layout_height="30dp"
                             android:gravity="bottom"
                             android:orientation="horizontal">
+
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="采样频率"
                                 android:textColor="#ff606060"
-                                android:textSize="14sp"
-                                />
+                                android:textSize="14sp" />
 
                             <TextView
                                 android:id="@+id/tv_Frenquence1"
@@ -784,25 +791,25 @@
                             android:layout_height="30dp"
                             android:gravity="bottom"
                             android:orientation="horizontal">
+
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="时间间隔"
                                 android:textColor="#ff606060"
-                                android:textSize="14sp"
-                                />
+                                android:textSize="14sp" />
+
                             <TextView
                                 android:id="@+id/tv_TIme_Space"
                                 android:layout_width="0dp"
+                                android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:gravity="right"
-                                android:layout_height="wrap_content"
-                                android:text=""
                                 android:hint="时间间隔缺失"
-                                android:textColorHint="#55222222"
+                                android:text=""
                                 android:textColor="#ff222222"
-                                android:textSize="14sp"
-                                />
+                                android:textColorHint="#55222222"
+                                android:textSize="14sp" />
                         </LinearLayout>
 
                         <LinearLayout
@@ -810,25 +817,25 @@
                             android:layout_height="30dp"
                             android:gravity="bottom"
                             android:orientation="horizontal">
+
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="陀螺阈值"
                                 android:textColor="#ff606060"
-                                android:textSize="14sp"
-                                />
+                                android:textSize="14sp" />
+
                             <TextView
                                 android:id="@+id/tv_Gyro"
                                 android:layout_width="0dp"
+                                android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:gravity="right"
-                                android:layout_height="wrap_content"
-                                android:text=""
                                 android:hint="陀螺阈值缺失"
-                                android:textColorHint="#55222222"
+                                android:text=""
                                 android:textColor="#ff222222"
-                                android:textSize="14sp"
-                                />
+                                android:textColorHint="#55222222"
+                                android:textSize="14sp" />
                         </LinearLayout>
 
                         <LinearLayout
@@ -836,25 +843,25 @@
                             android:layout_height="30dp"
                             android:gravity="bottom"
                             android:orientation="horizontal">
+
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="远端数据下载"
                                 android:textColor="#ff606060"
-                                android:textSize="14sp"
-                                />
+                                android:textSize="14sp" />
+
                             <TextView
                                 android:id="@+id/tv_isDownload"
                                 android:layout_width="0dp"
+                                android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:gravity="right"
-                                android:layout_height="wrap_content"
-                                android:text=""
                                 android:hint="否"
-                                android:textColorHint="#55222222"
+                                android:text=""
                                 android:textColor="#ff222222"
-                                android:textSize="14sp"
-                                />
+                                android:textColorHint="#55222222"
+                                android:textSize="14sp" />
                         </LinearLayout>
 
                     </LinearLayout>
@@ -863,189 +870,194 @@
 
                 <LinearLayout
                     android:id="@+id/layout_pointRecord"
-                    android:visibility="gone"
-                    android:layout_marginTop="35dp"
-                    android:orientation="vertical"
-                    android:padding="12dp"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    tools:visibility="visible"
-                    android:background="@drawable/bg_white">
+                    android:layout_marginTop="35dp"
+                    android:background="@drawable/bg_white"
+                    android:orientation="vertical"
+                    android:padding="12dp"
+                    android:visibility="gone"
+                    tools:visibility="visible">
+
                     <LinearLayout
                         android:layout_width="match_parent"
-                        android:orientation="horizontal"
-                        android:layout_height="wrap_content">
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="打点列表"
-                            android:gravity="center"
                             android:layout_gravity="center"
+                            android:gravity="center"
+                            android:text="打点列表"
                             android:textColor="#ff222222"
                             android:textSize="15sp"
-                            android:textStyle="bold"
-                            />
+                            android:textStyle="bold" />
+
                         <TextView
                             android:layout_width="0dp"
                             android:layout_height="match_parent"
-                            android:layout_weight="1"
-                            ></TextView>
+                            android:layout_weight="1"></TextView>
+
                         <TextView
                             android:id="@+id/tv_Point"
                             android:layout_width="70dp"
                             android:layout_height="30dp"
-                            android:text="打点"
+                            android:layout_gravity="right"
 
+                            android:background="@drawable/btn_collect_bg"
+                            android:enabled="true"
+                            android:gravity="center"
+                            android:paddingRight="5dp"
+                            android:text="打点"
                             android:textColor="#ffffff"
                             android:textSize="14dp"
-                            android:textStyle="italic"
-                            android:enabled="true"
-                            android:background="@drawable/btn_collect_bg"
-                            android:gravity="center"
-                            android:layout_gravity="right"
-                            android:paddingRight="5dp"
-                            />
+                            android:textStyle="italic" />
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="0.5dp"
                         android:layout_marginTop="10dp"
-                        android:background="#E5E5E5"/>
+                        android:background="#E5E5E5" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        >
+                        android:layout_height="wrap_content">
+
                         <TextView
                             android:id="@+id/tv_title1"
                             android:layout_width="0dp"
-                            android:layout_weight="9"
                             android:layout_height="wrap_content"
-                            android:text="序号"
-                            android:textStyle="bold"
-                            android:gravity="center"
-                            android:textSize="15dp"
+                            android:layout_weight="9"
                             android:background="@drawable/btn_finish_bg"
+                            android:gravity="center"
+                            android:text="序号"
                             android:textColor="#ff0000"
-                            ></TextView>
+                            android:textSize="15dp"
+                            android:textStyle="bold"></TextView>
+
                         <TextView
                             android:id="@+id/tv_title2"
                             android:layout_width="0dp"
-                            android:layout_weight="39"
                             android:layout_height="match_parent"
-                            android:text="时间"
-                            android:gravity="center"
-                            android:textSize="15dp"
+                            android:layout_weight="39"
                             android:background="@drawable/btn_finish_bg"
+                            android:gravity="center"
+                            android:text="时间"
                             android:textColor="#000000"
+                            android:textSize="15dp"
 
                             ></TextView>
+
                         <TextView
                             android:id="@+id/tv_title3"
                             android:layout_width="0dp"
-                            android:layout_weight="14"
                             android:layout_height="match_parent"
-                            android:text="深度"
-                            android:gravity="center"
-                            android:textSize="15dp"
+                            android:layout_weight="14"
                             android:background="@drawable/btn_finish_bg"
+                            android:gravity="center"
+                            android:text="深度"
                             android:textColor="#000000"
-                            ></TextView>
+                            android:textSize="15dp"></TextView>
 
 
                     </LinearLayout>
+
                     <ListView
-                        android:visibility="visible"
                         android:id="@+id/list_point"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
                         android:background="@drawable/bg_border_606060"
-                        tools:visibility="visible"
-                        android:layout_marginTop="3dp" />
+                        android:visibility="visible"
+                        tools:visibility="visible" />
 
                 </LinearLayout>
 
                 <LinearLayout
                     android:id="@+id/lay_Download_windows"
-                    android:visibility="gone"
-                    android:layout_marginTop="35dp"
-                    android:orientation="vertical"
-                    android:padding="5dp"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    tools:visibility="gone"
-                    android:background="@drawable/bg_white">
+                    android:layout_marginTop="35dp"
+                    android:background="@drawable/bg_white"
+                    android:orientation="vertical"
+                    android:padding="5dp"
+                    android:visibility="gone"
+                    tools:visibility="gone">
+
                     <LinearLayout
                         android:layout_width="match_parent"
-                        android:orientation="horizontal"
-                        android:layout_height="30dp">
+                        android:layout_height="30dp"
+                        android:orientation="horizontal">
+
                         <TextView
                             android:id="@+id/tv_Download"
-                            android:enabled="true"
                             android:layout_width="0dp"
-                            android:layout_weight="1"
                             android:layout_height="match_parent"
+                            android:layout_marginRight="5dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/btn_finish_bg"
+                            android:enabled="true"
                             android:gravity="center"
                             android:text="下载"
-                            android:layout_marginRight="5dp"
                             android:textColor="@color/btn_finish_color"
-                            android:textSize="16sp"
-                            android:background="@drawable/btn_finish_bg"
-                            />
+                            android:textSize="16sp" />
+
                         <TextView
                             android:id="@+id/tv_Delete"
-                            android:enabled="true"
                             android:layout_width="0dp"
-                            android:layout_weight="1"
                             android:layout_height="match_parent"
+                            android:layout_marginRight="5dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/btn_finish_bg"
+                            android:enabled="true"
                             android:gravity="center"
                             android:text="删除"
-                            android:layout_marginRight="5dp"
                             android:textColor="@color/btn_finish_color"
-                            android:textSize="16sp"
-                            android:background="@drawable/btn_finish_bg"
-                            />
+                            android:textSize="16sp" />
+
                         <TextView
                             android:id="@+id/tv_refresh"
-                            android:enabled="true"
                             android:layout_width="0dp"
-                            android:layout_weight="1"
                             android:layout_height="match_parent"
+                            android:layout_marginRight="5dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/btn_finish_bg"
+                            android:enabled="true"
                             android:gravity="center"
                             android:text="刷新"
-                            android:layout_marginRight="5dp"
                             android:textColor="@color/btn_finish_color"
-                            android:textSize="16sp"
-                            android:background="@drawable/btn_finish_bg"
-                            />
+                            android:textSize="16sp" />
+
                         <TextView
                             android:id="@+id/tv_exit"
-                            android:enabled="true"
                             android:layout_width="0dp"
-                            android:layout_weight="1"
                             android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:background="@drawable/btn_finish_bg"
+                            android:enabled="true"
                             android:gravity="center"
                             android:text="退出"
                             android:textColor="@color/btn_finish_color"
-                            android:textSize="16sp"
-                            android:background="@drawable/btn_finish_bg"
-                            />
+                            android:textSize="16sp" />
 
                     </LinearLayout>
+
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="0.5dp"
                         android:layout_marginTop="10dp"
-                        android:background="#E5E5E5"/>
+                        android:background="#E5E5E5" />
+
                     <ListView
                         android:id="@+id/list_File"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:choiceMode="singleChoice"
+                        android:layout_marginTop="10dp"
                         android:background="#9CCEFF"
-                        tools:visibility="visible"
-                        android:layout_marginTop="10dp" />
+                        android:choiceMode="singleChoice"
+                        tools:visibility="visible" />
                 </LinearLayout>
 
                 <!-- android:layout_below="@+id/lay_title"-->
@@ -1066,74 +1078,75 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
-        android:padding="12dp"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+        android:padding="12dp">
+
         <TextView
             android:id="@+id/tv_Data_Download"
-            android:enabled="false"
             android:layout_width="0dp"
-            android:layout_weight="1"
             android:layout_height="44dp"
+            android:layout_marginRight="3dp"
+            android:layout_weight="1"
+            android:background="@drawable/btn_finish_bg"
+            android:enabled="false"
             android:gravity="center"
             android:text="数据下载"
-            android:layout_marginRight="3dp"
             android:textColor="@color/btn_finish_color"
             android:textSize="16sp"
-            android:background="@drawable/btn_finish_bg"
-            />
+            android:visibility="gone" />
+
         <TextView
             android:id="@+id/tv_refresh_status"
             android:layout_width="0dp"
             android:layout_height="44dp"
-            android:layout_weight="1"
+            android:layout_marginRight="3dp"
 
+            android:layout_weight="1"
+            android:background="@drawable/btn_finish_bg"
             android:gravity="center"
             android:text="刷新状态"
-            android:layout_marginRight="3dp"
             android:textColor="@color/btn_finish_color"
-            android:textSize="16sp"
-            android:background="@drawable/btn_finish_bg"
-            />
+            android:textSize="16sp" />
+
         <TextView
             android:id="@+id/tv_Data_manage"
             android:layout_width="0dp"
             android:layout_height="44dp"
+            android:layout_marginRight="3dp"
             android:layout_weight="1"
+            android:background="@drawable/btn_finish_bg"
+            android:enabled="false"
             android:gravity="center"
             android:text="数据管理"
-            android:enabled="false"
-            android:layout_marginRight="3dp"
             android:textColor="@color/btn_finish_color"
-            android:textSize="16sp"
-            android:background="@drawable/btn_finish_bg"
-            />
+            android:textSize="16sp" />
 
         <TextView
             android:id="@+id/start_button"
             android:layout_width="0dp"
-            android:layout_weight="1"
             android:layout_height="44dp"
             android:layout_marginLeft="0dp"
+            android:layout_weight="1"
+            android:background="@drawable/btn_collect_bg"
+            android:enabled="false"
             android:gravity="center"
             android:text="采集数据"
             android:textColor="#ffffffff"
-            android:textSize="16sp"
-            android:enabled="false"
-            android:background="@drawable/btn_collect_bg"/>
+            android:textSize="16sp" />
 
         <TextView
             android:id="@+id/tv_merge"
-            android:visibility="gone"
             android:layout_width="0dp"
-            android:layout_weight="1"
             android:layout_height="44dp"
             android:layout_marginLeft="16dp"
+            android:layout_weight="1"
+            android:background="@drawable/btn_collect_bg"
+            android:enabled="true"
             android:gravity="center"
             android:text="数据合成"
             android:textColor="#ffffffff"
             android:textSize="16sp"
-            android:enabled="true"
-            android:background="@drawable/btn_collect_bg"/>
+            android:visibility="gone" />
     </LinearLayout>
 
 

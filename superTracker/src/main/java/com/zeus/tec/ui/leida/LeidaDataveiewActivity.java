@@ -15,10 +15,12 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.ViewDebug;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import com.blankj.utilcode.util.FileUtils;
 import com.blankj.utilcode.util.LogUtils;
 import com.blankj.utilcode.util.PathUtils;
+import com.blankj.utilcode.util.ThreadUtils;
 import com.blankj.utilcode.util.ToastUtils;
 import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.listener.OnItemChildClickListener;
@@ -26,6 +28,7 @@ import com.chad.library.adapter.base.listener.OnLoadMoreListener;
 import com.zeus.tec.R;
 import com.zeus.tec.databinding.ActivityLeidaDataveiewBinding;
 import com.zeus.tec.db.ObjectBox;
+import com.zeus.tec.model.leida.DataHeader;
 import com.zeus.tec.model.leida.DrillPipe;
 import com.zeus.tec.model.leida.MergeCache;
 import com.zeus.tec.model.leida.ProbePoint;
@@ -35,6 +38,7 @@ import com.zeus.tec.model.leida.leida_info;
 import com.zeus.tec.model.leida.leida_info_;
 import com.zeus.tec.ui.leida.Apater.leidaDataListAdapater;
 import com.zeus.tec.ui.leida.interfaceUtil.DialogCallback;
+import com.zeus.tec.ui.leida.util.DatWriter;
 import com.zeus.tec.ui.leida.util.IOtool;
 import com.zeus.tec.ui.leida.util.MesseagWindows;
 import com.zeus.tec.model.utils.FeedbackUtil;
@@ -91,7 +95,7 @@ public class LeidaDataveiewActivity extends AppCompatActivity {
 
         RecyclerView rv = binding.rvList;
         rv.setLayoutManager(new LinearLayoutManager(this));
-        dataListAdapter.addChildClickViewIds(R.id.tv_continue, R.id.tv_view, R.id.tv_share, R.id.tv_merge, R.id.tv_export,R.id.track_out_tv);
+        dataListAdapter.addChildClickViewIds(R.id.tv_continue, R.id.tv_view, R.id.tv_share, R.id.tv_merge, R.id.tv_export, R.id.track_out_tv);
         dataListAdapter.setOnItemChildClickListener(new OnItemChildClickListener() {
             @RequiresApi(api = Build.VERSION_CODES.O)
             @Override
@@ -104,15 +108,15 @@ public class LeidaDataveiewActivity extends AppCompatActivity {
                     case R.id.tv_share:
                         doShare(dataListAdapter.getItem(position));
                         break;
-                    case  R.id.tv_merge://删除数据
+                    case R.id.tv_merge://删除数据
                         doMerge(dataListAdapter.getItem(position));
                         break;
                     case R.id.tv_export:
                         // doExport(dataListAdapter.getItem(position));
                         break;
                     case R.id.tv_continue://合并数据
+
                         bindingData(dataListAdapter.getItem(position));
-                         // doContinue(dataListAdapter.getItem(position));
                         break;
                     case R.id.track_out_tv:
                         trackDataOut(dataListAdapter.getItem(position));
@@ -134,29 +138,29 @@ public class LeidaDataveiewActivity extends AppCompatActivity {
         });
         refreshData();
     }
+
     @RequiresApi(api = Build.VERSION_CODES.O)
-    private void trackDataOut (leida_info info){
-        if (info.dataPath==null){
+    private void trackDataOut(leida_info info) {
+        if (info.dataPath == null) {
             ToastUtils.showLong("打点记录文件不存在");
             return;
         }
         File trdFile = new File(info.dataPath);
-        if(!trdFile.exists()){
+        if (!trdFile.exists()) {
             ToastUtils.showLong("打点记录文件不存在");
             return;
         }
-        File datFile = new File(info.dataPath.replace("trd","dat"));
-        if (!datFile.exists()){
+        File datFile = new File(info.dataPath.replace("trd", "dat"));
+        if (!datFile.exists()) {
             ToastUtils.showLong("数据文件不存在");
             return;
         }
         try {
             MergeCache.init();
-            pointRecordList =  new ArrayList<>();
-            MergeCache.PipeCount =  ReadRecordingData(info.dataPath);
-            DrillPipe item ;
-            for (int i = 0; i <  MergeCache.PipeCount; i++)
-            {
+            pointRecordList = new ArrayList<>();
+            MergeCache.PipeCount = ReadRecordingData(info.dataPath);
+            DrillPipe item;
+            for (int i = 0; i < MergeCache.PipeCount; i++) {
                 item = new DrillPipe(pointRecordList.get(i), pointRecordList.get(i + 1));
                 MergeCache.DrillPipeList.add(item);
             }
@@ -164,52 +168,52 @@ public class LeidaDataveiewActivity extends AppCompatActivity {
             //region 读取Sample数据
             BufferedInputStream bis = new BufferedInputStream(fs);
             readHeader(bis);
-            readProbePoint2(bis,MergeCache.dataHeader.SampleCount);
+            readProbePoint2(bis, MergeCache.dataHeader.SampleCount);
             bis.close();
             fs.close();
             ToastUtils.showLong("数据合并完成");
             //endregion
             MergeCache.SpaceSapmle = MergeCache.GetDefaultSpacing(MergeCache.PipeCount);
-            int num5 = MergeCache.TimeMatching(MergeCache.DrillPipeList,MergeCache.probePointList);
-            if (num5 >0) {
+            int num5 = MergeCache.TimeMatching(MergeCache.DrillPipeList, MergeCache.probePointList);
+            if (num5 > 0) {
                 get_trackData_head(info);
-                MergeCache.track_data_path = info.dataPath.replace(".trd","gjy")+".dat";
-                int result =  MergeCache.OrganizeList(MergeCache.DrillPipeList,MergeCache.probePointList,MergeCache.PipeLength,MergeCache.SpaceSapmle,0);
-            }
-            else
-            {
+                MergeCache.track_data_path = info.dataPath.replace(".trd", "gjy") + ".dat";
+                int result = MergeCache.OrganizeList(MergeCache.DrillPipeList, MergeCache.probePointList, MergeCache.PipeLength, MergeCache.SpaceSapmle, 0);
+            } else {
                 get_trackData_head(info);
-                MergeCache.track_data_path = info.dataPath.replace(".trd","gjy")+".dat";
-                int result =  MergeCache.OrganizeList(MergeCache.DrillPipeList,MergeCache.probePointList,MergeCache.PipeLength,MergeCache.SpaceSapmle,0);
+                MergeCache.track_data_path = info.dataPath.replace(".trd", "gjy") + ".dat";
+                int result = MergeCache.OrganizeList(MergeCache.DrillPipeList, MergeCache.probePointList, MergeCache.PipeLength, MergeCache.SpaceSapmle, 0);
             }
             save_trackData(MergeCache.track_data_path);
-        }catch (Exception exception){
+        } catch (Exception exception) {
             ToastUtils.showLong(exception.getMessage());
         }
     }
+
     @RequiresApi(api = Build.VERSION_CODES.O)
-    private void bindingData (leida_info info){
-        if (info.dataPath==null){
+    private void bindingData(leida_info info) {
+
+        if (info.dataPath == null) {
             ToastUtils.showLong("打点记录文件不存在");
             return;
         }
         File trdFile = new File(info.dataPath);
-        if(!trdFile.exists()){
+        if (!trdFile.exists()) {
             ToastUtils.showLong("打点记录文件不存在");
             return;
         }
-        File datFile = new File(info.dataPath.replace("trd","dat"));
-        if (!datFile.exists()){
+        File datFile = new File(info.dataPath.replace("trd", "dat"));
+        if (!datFile.exists()) {
             ToastUtils.showLong("数据文件不存在");
             return;
         }
         try {
+            binding.loadingAvi.setVisibility(View.VISIBLE);//加载动画出现
             MergeCache.init();
-            pointRecordList =  new ArrayList<>();
-            MergeCache.PipeCount =  ReadRecordingData(info.dataPath);
-            DrillPipe item ;
-            for (int i = 0; i <  MergeCache.PipeCount; i++)
-            {
+            pointRecordList = new ArrayList<>();
+            MergeCache.PipeCount = ReadRecordingData(info.dataPath);
+            DrillPipe item;
+            for (int i = 0; i < MergeCache.PipeCount; i++) {
                 item = new DrillPipe(pointRecordList.get(i), pointRecordList.get(i + 1));
                 MergeCache.DrillPipeList.add(item);
             }
@@ -217,32 +221,113 @@ public class LeidaDataveiewActivity extends AppCompatActivity {
             //region 读取Sample数据
             BufferedInputStream bis = new BufferedInputStream(fs);
             readHeader(bis);
-            readProbePoint2(bis,MergeCache.dataHeader.SampleCount);
+            readProbePoint2(bis, MergeCache.dataHeader.SampleCount);
             bis.close();
             fs.close();
-            ToastUtils.showLong("数据合并完成");
+            ToastUtils.showLong("数据合并完成" + time_error);
             //endregion
             MergeCache.SpaceSapmle = MergeCache.GetDefaultSpacing(MergeCache.PipeCount);
-            int num5 = MergeCache.TimeMatching(MergeCache.DrillPipeList,MergeCache.probePointList);
-            if (num5 >0) {
-                get_trackData_head(info);
-                MergeCache.track_data_path = info.dataPath.replace(".trd","gjy")+".dat";
-                int result =  MergeCache.OrganizeList(MergeCache.DrillPipeList,MergeCache.probePointList,MergeCache.PipeLength,MergeCache.SpaceSapmle,0);
-                Intent intent = new Intent(LeidaDataveiewActivity.this,MergeSampleActivity.class);
-                intent.putExtra("INT_KEY", MergeCache.Merge_Fail);
-                startActivity(intent);
+            int num5 = MergeCache.TimeMatching(MergeCache.DrillPipeList, MergeCache.probePointList);
+            binding.loadingAvi.setVisibility(View.GONE);//加载动画结束
+            if (time_error > 0) {
+                MesseagWindows.showMessageBox(this, "检测到数据异常", "是否修复数据", new DialogCallback() {
+                    @Override
+                    public void onPositiveButtonClick() {
+                        exportDatFile(info);
+                        if (num5 > 0) {
+                            get_trackData_head(info);
+                            MergeCache.track_data_path = info.dataPath.replace(".trd", "gjy") + ".dat";
+                            int result = MergeCache.OrganizeList(MergeCache.DrillPipeList, MergeCache.probePointList, MergeCache.PipeLength, MergeCache.SpaceSapmle, 0);
+                            Intent intent = new Intent(LeidaDataveiewActivity.this, MergeSampleActivity.class);
+                            intent.putExtra("INT_KEY", MergeCache.Merge_Fail);
+                            startActivity(intent);
+                        } else {
+                            get_trackData_head(info);
+                            MergeCache.track_data_path = info.dataPath.replace(".trd", "gjy") + ".dat";
+                            int result = MergeCache.OrganizeList(MergeCache.DrillPipeList, MergeCache.probePointList, MergeCache.PipeLength, MergeCache.SpaceSapmle, 0);
+                            Intent intent = new Intent(LeidaDataveiewActivity.this, MergeSampleActivity.class);
+                            intent.putExtra("INT_KEY", MergeCache.Merge_Success);
+                            startActivity(intent);
+                        }
+                    }
+
+                    @Override
+                    public void onNegativeButtonClick() {
+
+                    }
+                });
+            } else {
+                if (num5 > 0) {
+                    get_trackData_head(info);
+                    MergeCache.track_data_path = info.dataPath.replace(".trd", "gjy") + ".dat";
+                    int result = MergeCache.OrganizeList(MergeCache.DrillPipeList, MergeCache.probePointList, MergeCache.PipeLength, MergeCache.SpaceSapmle, 0);
+                    Intent intent = new Intent(LeidaDataveiewActivity.this, MergeSampleActivity.class);
+                    intent.putExtra("INT_KEY", MergeCache.Merge_Fail);
+                    startActivity(intent);
+                } else {
+                    get_trackData_head(info);
+                    MergeCache.track_data_path = info.dataPath.replace(".trd", "gjy") + ".dat";
+                    int result = MergeCache.OrganizeList(MergeCache.DrillPipeList, MergeCache.probePointList, MergeCache.PipeLength, MergeCache.SpaceSapmle, 0);
+                    Intent intent = new Intent(LeidaDataveiewActivity.this, MergeSampleActivity.class);
+                    intent.putExtra("INT_KEY", MergeCache.Merge_Success);
+                    startActivity(intent);
+                }
             }
-            else {
-                get_trackData_head(info);
-                MergeCache.track_data_path = info.dataPath.replace(".trd","gjy")+".dat";
-                int result =  MergeCache.OrganizeList(MergeCache.DrillPipeList,MergeCache.probePointList,MergeCache.PipeLength,MergeCache.SpaceSapmle,0);
-                Intent intent = new Intent(LeidaDataveiewActivity.this,MergeSampleActivity.class);
-                intent.putExtra("INT_KEY", MergeCache.Merge_Success);
-                startActivity(intent);
-            }
-        }catch (Exception exception){
+        } catch (Exception exception) {
             ToastUtils.showLong(exception.getMessage());
         }
+    }
+
+    private void exportDatFile(leida_info info) {
+
+        File outputFile = new File(info.dataPath.replace("trd", "dat"));
+        // 保存时复制列表，避免其他线程同时修改
+        ArrayList<ProbePoint> snapshot;
+
+        synchronized (MergeCache.probePointList) {
+            snapshot = new ArrayList<>(
+                    MergeCache.probePointList
+            );
+        }
+
+        DataHeader header = MergeCache.dataHeader;
+
+        new Thread(() -> {
+
+            try {
+
+                DatWriter.export(
+                        outputFile,
+                        header,
+                        snapshot,
+                        false
+                );
+
+                runOnUiThread(() -> {
+                    Toast.makeText(
+                            this,
+                            "DAT导出成功，共 "
+                                    + snapshot.size()
+                                    + " 道\n"
+                                    + outputFile.getAbsolutePath(),
+                            Toast.LENGTH_LONG
+                    ).show();
+                });
+
+            } catch (Exception e) {
+
+                e.printStackTrace();
+
+                runOnUiThread(() -> {
+                    Toast.makeText(
+                            this,
+                            "导出失败：" + e.getMessage(),
+                            Toast.LENGTH_LONG
+                    ).show();
+                });
+            }
+
+        }).start();
     }
 
     private byte[] convertByte(short num1) {
@@ -251,6 +336,7 @@ public class LeidaDataveiewActivity extends AppCompatActivity {
         byte[] result = byteBuffer.array();
         return result;
     }
+
     private List<ProbePoint> pick_trackData(float distance) {
         int num1 = (int) (distance / (MergeCache.lstPointsOrder.get(0).Distance * 100));
         int num2 = MergeCache.lstPointsOrder.size() / num1;
@@ -260,6 +346,7 @@ public class LeidaDataveiewActivity extends AppCompatActivity {
         }
         return trackPointList;
     }
+
     private void save_trackData(String savePath) {
         FileOutputStream fos = null;
         MergeCache.trackPointList = pick_trackData(MergeCache.pointDistance);
@@ -293,14 +380,16 @@ public class LeidaDataveiewActivity extends AppCompatActivity {
             }
         }
     }
+
     private byte[] convertByte(int num1) {
         ByteBuffer byteBuffer = ByteBuffer.allocate(4);
         byteBuffer.putInt(num1);
         byte[] result = byteBuffer.array();
         return result;
     }
-    private void get_trackData_head (leida_info leidaInfo){
-        byte [] headbyte = new byte[200];
+
+    private void get_trackData_head(leida_info leidaInfo) {
+        byte[] headbyte = new byte[200];
         headbyte[0] = 'w';
         headbyte[1] = 'h';
         headbyte[2] = 'c';
@@ -308,22 +397,21 @@ public class LeidaDataveiewActivity extends AppCompatActivity {
         leidaInfo.creatTime.toCharArray();
         leidaInfo.projectId.toCharArray();
         MergeCache.trackData_head = headbyte;
-        byte [] tmpbuff = ByteBuffer.allocate(2).putShort((short)leidaInfo.drillPipeLength).array();
+        byte[] tmpbuff = ByteBuffer.allocate(2).putShort((short) leidaInfo.drillPipeLength).array();
         headbyte[167] = tmpbuff[0];
         headbyte[168] = tmpbuff[1];
         MergeCache.pointDistance = leidaInfo.drillPipeLength;
-        //  headbyte[167]
     }
 
-    private void  readHeader (  BufferedInputStream bis ) throws IOException {
-        byte [] timeByte = new byte[6];
-        byte [] byteName = new byte[0x20];
-        byte [] byteSampleCount = new byte[2];
-        byte [] byteStackCount = new byte[2];
-        byte [] byteNbOfSampleDelayPoint = new byte[2];
-        byte [] byteAmplifyValue= new byte[2];
-        byte [] byteSampleFrequency = new byte[2];
-        byte [] byteTimeInterval = new byte[4];
+    private void readHeader(BufferedInputStream bis) throws IOException {
+        byte[] timeByte = new byte[6];
+        byte[] byteName = new byte[0x20];
+        byte[] byteSampleCount = new byte[2];
+        byte[] byteStackCount = new byte[2];
+        byte[] byteNbOfSampleDelayPoint = new byte[2];
+        byte[] byteAmplifyValue = new byte[2];
+        byte[] byteSampleFrequency = new byte[2];
+        byte[] byteTimeInterval = new byte[4];
         bis.read(timeByte);
         bis.read(byteName);
         bis.read(byteSampleCount);
@@ -334,96 +422,93 @@ public class LeidaDataveiewActivity extends AppCompatActivity {
         bis.read(byteTimeInterval);
         MergeCache.dataHeader.Time = convertTime(timeByte);
         MergeCache.dataHeader.Name = new String(byteName);
-        MergeCache.dataHeader.SampleCount  = bytesToShortLittle(byteSampleCount);
+        MergeCache.dataHeader.SampleCount = bytesToShortLittle(byteSampleCount);
         MergeCache.dataHeader.StackCount = bytesToShortLittle(byteStackCount);
         MergeCache.dataHeader.NbOfSampleDelayPoint = bytesToShortLittle(byteNbOfSampleDelayPoint);
         MergeCache.dataHeader.AmplifyValue = bytesToShortLittle(byteAmplifyValue);
         MergeCache.dataHeader.SampleFrequency = bytesToShortLittle(byteSampleFrequency);
-        MergeCache.dataHeader.TimeInterval =  ByteBuffer.wrap(byteTimeInterval).order(ByteOrder.LITTLE_ENDIAN).getFloat();
+        MergeCache.dataHeader.TimeInterval = ByteBuffer.wrap(byteTimeInterval).order(ByteOrder.LITTLE_ENDIAN).getFloat();
     }
 
-    private float readSingle(BufferedInputStream bis,byte [] angle) throws IOException {
+    private float readSingle(BufferedInputStream bis, byte[] angle) throws IOException {
         bis.read(angle);
-       return ByteBuffer.wrap(angle).order(ByteOrder.LITTLE_ENDIAN).getFloat()  ;
+        return ByteBuffer.wrap(angle).order(ByteOrder.LITTLE_ENDIAN).getFloat();
     }
 
-   // private List<ProbePoint> probePointList = new ArrayList<>();
+    // private List<ProbePoint> probePointList = new ArrayList<>();
     private List<LocalDateTime> pointRecordList;
-  //  private List<DrillPipe> DrillPipeList = new ArrayList<>();
+    //  private List<DrillPipe> DrillPipeList = new ArrayList<>();
 
     @RequiresApi(api = Build.VERSION_CODES.O)
-    private  void  readProbePoint2 (BufferedInputStream bis, short SampleCount){
+    private void readProbePoint2(BufferedInputStream bis, short SampleCount) {
         try {
-            byte[] buffer = new byte[SampleCount*4]; // 批量读取 1024 字节
+            time_error = 0;
+            byte[] buffer = new byte[SampleCount * 4]; // 批量读取 1024 字节
             int bytesRead;
             byte[] time = new byte[8];
-            byte [] angle = new byte[4];
-            ProbePoint item =  null;
-            int num5 = ((int)(bis.available() )) / (20 + (SampleCount * 4));
+            byte[] angle = new byte[4];
+            ProbePoint item = null;
+            int num5 = ((int) (bis.available())) / (20 + (SampleCount * 4));
             // 使用一个 ByteBuffer 来转换字节为 float
             ByteBuffer byteBuffer = ByteBuffer.allocate(4);
             byteBuffer.order(ByteOrder.LITTLE_ENDIAN);
-            for (int i = 0; i < num5; i++)
-            {
-                long startTimeMillis = System.currentTimeMillis();
-                item =  new ProbePoint(SampleCount);
-                bis.read(time);
-                item.SampleTime = LocalDateTime.of(
-                        time[0]+2000, // year
-                        time[1], // month
-                        time[2], // day of month
-                        time[3], // hour
-                        time[4], // minute
-                        time[5]  // second
-                );
-                item.Roll = readSingle(bis,angle);
-                item.Pitch = readSingle(bis,angle);
-               // item.Heading = readSingle(bis,angle)>=0?readSingle(bis,angle): readSingle(bis,angle)+360.0f;
-                float ftmp = readSingle(bis,angle);
-                item.Heading = ftmp>=0?ftmp: ftmp+360.0f;
-              //  bis.read(buffer);
-                byte [] tmpbuffer = new byte[4];
-                long twoTimeMillis = System.currentTimeMillis();
-                for (int j = 0; j < SampleCount; j++)
-                {
-                    item.Voltage[j] = 1000f *readSingle(bis,angle);
+            for (int i = 0; i < num5; i++) {
+                try {
+                    long startTimeMillis = System.currentTimeMillis();
+                    item = new ProbePoint(SampleCount);
+                    bis.read(time);
+                    item.SampleTime = LocalDateTime.of(
+                            time[0] + 2000, // year
+                            time[1], // month
+                            time[2], // day of month
+                            time[3], // hour
+                            time[4], // minute
+                            time[5]  // second
+                    );
+                    item.Roll = readSingle(bis, angle);
+                    item.Pitch = readSingle(bis, angle);
+                    float ftmp = readSingle(bis, angle);
+                    item.Heading = ftmp >= 0 ? ftmp : ftmp + 360.0f;
+                    byte[] tmpbuffer = new byte[4];
+                    long twoTimeMillis = System.currentTimeMillis();
+                    for (int j = 0; j < SampleCount; j++) {
+                        item.Voltage[j] = 1000f * readSingle(bis, angle);
+                    }
+                    item.OriginalIndex = i;
+                    long endTimeMillis = System.currentTimeMillis();
+                    MergeCache.probePointList.add(item);
+                    int a = 10;
+                } catch (Exception exception) {
+                    time_error++;
                 }
-                item.OriginalIndex = i;
-                long endTimeMillis = System.currentTimeMillis();
-                MergeCache.probePointList.add(item);
-
-               int a =10;
             }
         } catch (Exception e) {
-          ToastUtils.showLong( e.getMessage());
+            ToastUtils.showLong(e.getMessage());
         }
     }
+
+    private List<Intent> errorList = new ArrayList<>();
+    private int time_error = 0;
 
     private int ReadRecordingData(String strFileName) throws IOException {
         int num = -1;
         BufferedReader reader = new BufferedReader(new FileReader(strFileName));
-        try
-        {
+        try {
             String pattern = "yyyy-MM-dd HH:mm:ss";
             String str;
-            String [] strArray2 = reader.readLine().split("\t");
-            LocalDateTime tmp = parseToLocalDateTime (strArray2[1],pattern);
-            MergeCache.PipeLength = Float.parseFloat(strArray2[0])*10f;
+            String[] strArray2 = reader.readLine().split("\t");
+            LocalDateTime tmp = parseToLocalDateTime(strArray2[1], pattern);
+            MergeCache.PipeLength = Float.parseFloat(strArray2[0]) * 10f;
             pointRecordList.add(tmp);
-            for (num = 0; (str = reader.readLine()) != null; num++)
-            {
+            for (num = 0; (str = reader.readLine()) != null; num++) {
                 if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-                     tmp = parseToLocalDateTime (str.split("\t")[0],pattern);
-                     pointRecordList.add(tmp);
+                    tmp = parseToLocalDateTime(str.split("\t")[0], pattern);
+                    pointRecordList.add(tmp);
                 }
             }
-        }
-        catch (Exception exception)
-        {
-          num=-1;
-        }
-        finally
-        {
+        } catch (Exception exception) {
+            num = -1;
+        } finally {
             reader.close();
         }
         return num;
@@ -432,28 +517,27 @@ public class LeidaDataveiewActivity extends AppCompatActivity {
     public static LocalDateTime parseToLocalDateTime(String str, String pattern) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern(pattern);
-        try {
-            return LocalDateTime.parse(str, formatter);
-        } catch (DateTimeParseException e) {
-            System.err.println("Failed to parse LocalDateTime: " + e.getMessage());
-            return null;
-        }
-        }
-        else {
+            try {
+                return LocalDateTime.parse(str, formatter);
+            } catch (DateTimeParseException e) {
+                System.err.println("Failed to parse LocalDateTime: " + e.getMessage());
+                return null;
+            }
+        } else {
             return null;
         }
     }
 
-    public static short bytesToShortLittle(byte [] input) {
+    public static short bytesToShortLittle(byte[] input) {
         byte highByte = input[1];
         byte lowByte = input[0];
         return (short) ((highByte << 8) | (lowByte & 0xFF));
     }
 
-    private LocalDateTime convertTime (byte [] time){
+    private LocalDateTime convertTime(byte[] time) {
         LocalDateTime dateTime = null;
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-             dateTime = LocalDateTime.of(
+            dateTime = LocalDateTime.of(
                     time[0], // year
                     time[1], // month
                     time[2], // day of month
@@ -503,37 +587,32 @@ public class LeidaDataveiewActivity extends AppCompatActivity {
     }
 
     private void doShare(leida_info info) {
-        if (info.zipPath==null)
-        {
+        if (info.zipPath == null) {
             ToastUtils.showLong("压缩文件路径不存在");
             return;
         }
         File f = new File(info.zipPath);
-        if (!f.exists())
-        {
-          List<File> fileList = FileUtils.listFilesInDir(info.projectRoot);
-         String [] filepathlist =new String[fileList.size()];
-            if (fileList.size()> 0) {
+        if (!f.exists()) {
+            List<File> fileList = FileUtils.listFilesInDir(info.projectRoot);
+            String[] filepathlist = new String[fileList.size()];
+            if (fileList.size() > 0) {
                 for (int i = 0; i < fileList.size(); i++) {
                     filepathlist[i] = fileList.get(i).getAbsolutePath();
                 }
-                zipFiles1(info.zipPath,filepathlist);
-            }
-            else {
+                zipFiles1(info.zipPath, filepathlist);
+            } else {
                 ToastUtils.showLong("数据分享错误，数据文件不存在");
             }
-        }
-        else {
+        } else {
             f.delete();
             List<File> fileList = FileUtils.listFilesInDir(info.projectRoot);
-            String [] filepathlist =new String[fileList.size()];
-            if (fileList.size()> 0) {
+            String[] filepathlist = new String[fileList.size()];
+            if (fileList.size() > 0) {
                 for (int i = 0; i < fileList.size(); i++) {
                     filepathlist[i] = fileList.get(i).getAbsolutePath();
                 }
-                zipFiles1(info.zipPath,filepathlist);
-            }
-            else {
+                zipFiles1(info.zipPath, filepathlist);
+            } else {
                 ToastUtils.showLong("数据分享错误，数据文件不存在");
             }
         }
@@ -561,7 +640,7 @@ public class LeidaDataveiewActivity extends AppCompatActivity {
         }
         f = tf;
         try {
-            Uri uri ;
+            Uri uri;
             if (Build.VERSION.SDK_INT >= 24) {
                 uri = FileProvider.getUriForFile(this, "com.zeus.tec.fileprovider", f);
                 grantUriPermission(getPackageName(), uri, Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
@@ -576,16 +655,14 @@ public class LeidaDataveiewActivity extends AppCompatActivity {
             intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
             intent.setType("application/octet-stream");
             startActivity(Intent.createChooser(intent, "分享到"));
-        }
-        catch (Exception ex)
-        {
+        } catch (Exception ex) {
             ToastUtils.showLong(ex.getLocalizedMessage());
         }
     }
 
     private void doShowData(leida_info info) {
         if (info == null) return;
-      //  FeedbackUtil.getInstance().doFeedback();
+        //  FeedbackUtil.getInstance().doFeedback();
         startActivity(leidaDetailActivity.buildIntent(this, info));
     }
 
@@ -637,17 +714,16 @@ public class LeidaDataveiewActivity extends AppCompatActivity {
             dataListAdapter.getLoadMoreModule().loadMoreComplete();
         }
     }
+
     private void doMerge(leida_info info) {
-        if (info == null)
-        {
+        if (info == null) {
             return;
         }
-        MesseagWindows.showMessageBox(this, "删除记录", "是否删除当前记录", new DialogCallback()
-        {
+        MesseagWindows.showMessageBox(this, "删除记录", "是否删除当前记录", new DialogCallback() {
             @Override
             public void onPositiveButtonClick() {
                 File fileData = new File(info.projectRoot);
-                boolean result ;
+                boolean result;
                 if (fileData.exists()) {
                     result = FileUtils.delete(fileData);
                 } else {
@@ -655,13 +731,14 @@ public class LeidaDataveiewActivity extends AppCompatActivity {
                 }
                 if (result) {
                     ObjectBox.get().boxFor(leida_info.class).remove(info.id);
-                    ObjectBox.get().boxFor(leidaPointRecordInfo.class).query().equal(leidaPointRecordInfo_.leidaInfoId,info.id).build().remove();
+                    ObjectBox.get().boxFor(leidaPointRecordInfo.class).query().equal(leidaPointRecordInfo_.leidaInfoId, info.id).build().remove();
                     dataListAdapter.notifyDataSetChanged();
                     refreshData();
                 } else {
                     ToastUtils.showLong("文件删除失败");
                 }
             }
+
             @Override
             public void onNegativeButtonClick() {
             }

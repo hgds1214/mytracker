@@ -63,6 +63,9 @@ public class DpldSystemSettingActivity extends AppCompatActivity {
         gxa4002DaqConfig.TrigerVoltage =Float.parseFloat(String.valueOf(binding.etTriggerVoltage.getText())) ;
         gxa4002DaqConfig.Amp_float =Float.parseFloat(String.valueOf(binding.etAdhesion.getText())) ;
         gxa4002DaqConfig.RodSpeedWave =Float.parseFloat(String.valueOf(binding.etRodSpeedWave.getText())) ;
+        if (gxa4002DaqConfig.DaqMode==5){
+            gxa4002DaqConfig.PreTrigerPoints =5;
+        }
     }
     private void initView (){
         initSpinner();
@@ -92,7 +95,7 @@ public class DpldSystemSettingActivity extends AppCompatActivity {
 
     // 对应 CmswAnchorInfo.rockFormationType
     private final int[] rockTypeValues = new int[]{
-            0,
+            1,
             5
     };
     private int getAnchorTypePosition(int anchorType) {

@@ -288,7 +288,7 @@ public class DpldDataCollectActivity extends AppCompatActivity implements View.O
     //region 初始化速度滑动条
     private static final int MIN_VELOCITY = 4000;
     private static final int MAX_VELOCITY = 6000;
-    private static int DEFAULT_VELOCITY = 4500;
+    private static int DEFAULT_VELOCITY = 4780;
     private static final int VELOCITY_STEP = 10;
 
     private void initSeekBar() {
@@ -534,29 +534,34 @@ public class DpldDataCollectActivity extends AppCompatActivity implements View.O
                 break;
             }
             case R.id.beginCollectBtn: {
-                ConfirmDialog.show(
-                        this,
-                        "提示信息",
-                        "确定要开始采集吗？",
-                        "开始后将记录数据，直到手动停止采集。",
-                        new ConfirmDialog.Callback() {
-                            @Override
-                            public void onConfirm() {
-                                if (collectNumber == 0) {
-                                    for (int i = 0; i < chartList.size(); i++) {
-                                        chartList.get(i).clear();
-                                        chartSampleList.set(i, new ArrayList<>());
+                try {
+                    ConfirmDialog.show(
+                            this,
+                            "提示信息",
+                            "确定要开始采集吗？",
+                            "开始后将记录数据，直到手动停止采集。",
+                            new ConfirmDialog.Callback() {
+                                @Override
+                                public void onConfirm() {
+                                    if (collectNumber == 0) {
+                                        for (int i = 0; i < chartList.size(); i++) {
+                                            chartList.get(i).clear();
+                                            chartSampleList.set(i, new ArrayList<>());
+                                        }
+                                        chartSampleList_Temp.clear();
+                                        dpldCache.tcpClient.send(TcpClient.sendFrame(CMD.CMD_SEND_DATA, null));
                                     }
-                                    chartSampleList_Temp.clear();
-                                    dpldCache.tcpClient.send(TcpClient.sendFrame(CMD.CMD_SEND_DATA, null));
+                                }
+                                @Override
+                                public void onCancel() {
+                                    // 点击“否”
                                 }
                             }
-                            @Override
-                            public void onCancel() {
-                                // 点击“否”
-                            }
-                        }
-                );
+                    );
+                }catch (Exception ex){
+                    ToastUtils.showLong(ex.getMessage());
+                }
+
                 break;
             }
             case R.id.tvFullScreen: {
@@ -901,6 +906,7 @@ public class DpldDataCollectActivity extends AppCompatActivity implements View.O
                                         updateCursor(a);
                                     }
                                 }
+                                fir();
                                 break;
                             }
                             for (int i = 0; i < data.length; i = i + 4) {

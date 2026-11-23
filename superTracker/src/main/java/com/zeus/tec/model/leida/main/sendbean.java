@@ -1,6 +1,7 @@
 package com.zeus.tec.model.leida.main;
 
 import android.os.AsyncTask;
+import android.os.Build;
 import android.widget.Toast;
 
 import com.zeus.tec.model.ycs.YcsMainCache;
@@ -15,6 +16,7 @@ import java.net.UnknownHostException;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
+import java.util.HexFormat;
 
 public class sendbean {
     public byte[] buffer = null;
@@ -132,11 +134,12 @@ public class sendbean {
     {
         Boolean success = false;
         MainCache cache = MainCache.GetInstance();
+        byte[] Message = new byte[order.Data.length];
         if (order != null)
         {
             if (order.Data != null && order.Data.length > 0)
             {
-                byte[] Message = new byte[order.Data.length];
+
                 System.arraycopy(order.Data,0,Message,0,order.Data.length);
                // ReceiveBean old_order = null;
                 if (order.Sign == (byte)0x67)
@@ -162,6 +165,10 @@ public class sendbean {
                                 }
                                 try {
                                     finalSocket1.send(datagramPacket);
+                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                                        cache.superLogUtil.d("发送",
+                                                HexFormat.ofDelimiter(" ").withUpperCase().formatHex(Message) );//+"|time"+System.currentTimeMillis()
+                                    }
                                 } catch (IOException e) {
                                     e.printStackTrace();
                                 }
@@ -202,6 +209,10 @@ public class sendbean {
                                 try {
                                   DatagramPacket  datagramPacket = new DatagramPacket(Message,Message.length, InetAddress.getByName(address),1234);
                                     finalSocket.send(datagramPacket);
+//                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+//                                        cache.superLogUtil.d("发送",
+//                                                HexFormat.ofDelimiter(" ").withUpperCase().formatHex(Message)+"|time"+System.currentTimeMillis() );
+//                                    }
                                 } catch (UnknownHostException e) {
                                     e.printStackTrace();
                                 } catch (IOException e) {

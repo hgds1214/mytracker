@@ -16,6 +16,7 @@ import java.util.Properties;
 import android.content.Context;
 
 import com.blankj.utilcode.util.ToastUtils;
+import com.zeus.tec.model.utils.log.SuperLogUtil;
 import com.zeus.tec.ui.leida.util.INIutil;
 import com.zeus.tec.ui.leida.util.IOtool;
 import com.zeus.tec.ui.leida.util.TryParse;
@@ -29,7 +30,7 @@ public class MainCache {
     public ReceiveBean DeviceOper = null;
     public DeviceInfoBean DeviceStatus = null;
     public sendMethod SendMethod1 = null;
-    mainReceiveThread receive = null;
+    public mainReceiveThread receive = null;
     Thread ReceiveThread;
     public byte code = 0x00;
     public String wifi = "";
@@ -39,7 +40,7 @@ public class MainCache {
     public String server_ip = "192.168.43.100";
     // public String server_ip = "192.168.0.111";
     private int datasize = 1024;
-    private int outtime = 3200;
+    private int outtime = 1000;
     public int[] SampleLength = {512, 1024, 2048};
     public int[] Frenquency = {1000, 2000, 4000};
     public String projectName;
@@ -59,7 +60,7 @@ public class MainCache {
 
     public Properties properties = new Properties();
     public ArrayList<PointParamter> pointList = new ArrayList<>();
-
+    public SuperLogUtil superLogUtil ;
 
     DatagramSocket sendSocket = null;
     public String FileSavePath = "";

@@ -2,7 +2,9 @@ plugins {
     id 'com.android.application'
 //    id("io.objectbox")
 }
-
+configurations.configureEach {
+    resolutionStrategy.force 'androidx.tracing:tracing:1.2.0'
+}
 android {
 
     compileSdkVersion 34
@@ -24,8 +26,8 @@ android {
         targetSdkVersion 34
         vectorDrawables.useSupportLibrary = true
 
-        versionCode 337
-        versionName "V3.3.7(whcs)"
+        versionCode 410
+        versionName "V4.1.0(whcs)"
 
         missingDimensionStrategy 'device', 'anyDevice'
 
@@ -54,7 +56,7 @@ android {
         viewBinding true
     }
 }
-
+def cameraXVersion = "1.2.3"
 dependencies {
     implementation project(':usbSerialForAndroid')
     implementation project(':AVLoadingIndicatorView')
@@ -109,6 +111,10 @@ dependencies {
     implementation 'androidx.cardview:cardview:1.0.0'
     implementation 'androidx.viewpager2:viewpager2:1.0.0'
   //  implementation 'androidx.constraintlayout:constraintlayout:2.2.0'
+    implementation "androidx.camera:camera-camera2:1.2.3"
+    implementation "androidx.camera:camera-lifecycle:1.2.3"
+    implementation "androidx.camera:camera-video:1.2.3"
+    implementation "androidx.camera:camera-view:1.2.3"
     
 
 }

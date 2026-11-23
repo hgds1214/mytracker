@@ -96,10 +96,14 @@ public class LeidaDataCollectActivity extends AppCompatActivity {
         programParamterButton = binding.tvProgramParamter;
         cache = MainCache.GetInstance();
         cache.FileSavePath = privatePath;
+        superLogUtil = new SuperLogUtil(this);
+
      //   cache.CreatIPReceiceThread();
         LoadLastProject();
         cache.CreatReceiveThread(LeidaDataCollectActivity.this);
         cache.CreatSendSocket();
+        cache.receive.superLogUtil = superLogUtil;
+        cache.superLogUtil = superLogUtil;
         getIP();
         initListener();
     }
@@ -200,6 +204,7 @@ public class LeidaDataCollectActivity extends AppCompatActivity {
         binding.tvDownload.setOnClickListener(v -> tvDownload_click());
         binding.tvDelete.setOnClickListener(v -> tvDelete_click());
         binding.ivBack.setOnClickListener(V -> ivBackClick());
+        binding.tvShowDebug.setOnClickListener(view -> superLogUtil.show());
     }
 
     private void setDeviveClick() {
@@ -598,19 +603,26 @@ public class LeidaDataCollectActivity extends AppCompatActivity {
                     binding.tvDataDownload.setEnabled(true);
                     binding.tvBuildProgram.setEnabled(true);
                     binding.tvPoint.setEnabled(true);
+                    failTime=0;
                 });
             }
         } else {
             ((Activity) context1).runOnUiThread(() -> {
-                binding.ivStep1.setState(3);
-                binding.tvStep1Text.setText("设备连接失败,请检查手机热点是否打开");
-                binding.startButton.setEnabled(false);
-                binding.tvBuildProgram.setEnabled(false);
+                if (failTime>=1){
+                    binding.ivStep1.setState(3);
+                    binding.tvStep1Text.setText("设备连接失败,请检查手机热点是否打开");
+                    binding.startButton.setEnabled(false);
+                    binding.tvBuildProgram.setEnabled(false);
+                    failTime=0;
+                }
+                else {
+                    failTime++;
+                }
                // binding.tvPoint.setEnabled(false);
             });
         }
     }
-
+    private int failTime = 0;
     private void LoadLastProject() {
        // String ProductName = "";
 

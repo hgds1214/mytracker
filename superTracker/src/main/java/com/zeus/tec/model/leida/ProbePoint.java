@@ -14,17 +14,6 @@ public class ProbePoint {
     public float Distance;
     public int OriginalIndex;
 
-    public double GetDataRange()
-    {
-        double num = 0.0;
-        if (this.Voltage != null)
-        {
-          //  double num2 = this.Voltage.Min();
-          //  double num3 = this.Voltage.Max();
-          //  num = (Math.Abs(num3) > Math.Abs(num2)) ? Math.Abs(num3) : Math.Abs(num2);
-        }
-        return num;
-    }
 
     public ProbePoint(int nSampleLength)
     {

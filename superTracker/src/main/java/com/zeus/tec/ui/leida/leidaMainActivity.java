@@ -32,7 +32,6 @@ public class leidaMainActivity extends AppCompatActivity {
         BarUtils.transparentStatusBar(this);
         binding = ActivityLeidaMainBinding.inflate((getLayoutInflater()));
         setContentView(binding.getRoot());
-
         binding.leidaBack.setOnClickListener(v -> {
             FeedbackUtil.getInstance().doFeedback();
             finish();
@@ -56,7 +55,6 @@ public class leidaMainActivity extends AppCompatActivity {
             catch (Exception exception){
                 int a =0;
             }
-
         });
         recyclerView.setAdapter(leidaadapter);
         binding.updateLl.setOnClickListener(v -> {

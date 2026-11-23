@@ -203,7 +203,7 @@
                         android:id="@+id/edt_drill_hole_id"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:inputType="number"
+                        android:inputType="text"
                         android:maxLength="12"
                         android:paddingLeft="10dp"
                         android:hint="请输入"
@@ -343,7 +343,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="0.5dp"
                     android:background="#E5E5E5"/>
-
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="0.5dp"
@@ -354,15 +353,34 @@
                     android:orientation="vertical"
                     android:paddingLeft="16dp"
                     android:paddingRight="16dp">
-                    <TextView
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="现场照片"
-                        android:textColor="#ff606060"
-                        android:textSize="14sp"
-                        android:layout_marginTop="14dp"
-                        android:layout_marginBottom="8dp"
-                        />
+                        android:orientation="horizontal"
+                        android:layout_gravity="center_vertical"
+                        android:gravity="center_vertical"
+                        android:padding="5dp"
+                        >
+                        <TextView
+                            android:id="@+id/tvProjectVideoStatus"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="可拍摄 5 秒现场视频"
+                            android:textColor="#ff606060"
+                            android:layout_gravity="center"
+                            android:gravity="center"
+                            android:textSize="14sp"
+
+                            />
+                        <Button
+                            android:id="@+id/btnCaptureProjectVideo"
+                            android:layout_width="wrap_content"
+                            android:layout_height="30dp"
+                            android:layout_gravity="center"
+                            android:layout_marginLeft="10dp"
+                            android:background="@drawable/bg_0e65ee"
+                            android:text="现场视频"/>
+                    </LinearLayout>
 
                     <RelativeLayout
                         android:layout_width="match_parent"
