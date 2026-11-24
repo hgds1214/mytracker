@@ -362,7 +362,6 @@ public class DpldProjectActivity extends BaseActivity {
                         projectVideoPath = newPath;
                         projectVideoDurationMs = durationMs;
                         if (previousPath != null && !previousPath.equals(newPath)) {
-                            // 此处只删除拍摄页返回的旧草稿，已归档的视频不传回此变量。
                             new File(previousPath).delete();
                         }
                         updateProjectVideoState();
