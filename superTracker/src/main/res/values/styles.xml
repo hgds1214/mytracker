@@ -308,26 +308,4 @@
 
 
     </style>
-
-    <string name="acq_drawer_close">关闭菜单</string>
-    <string name="acq_drawer_log">显示日志</string>
-    <string name="acq_drawer_model">钻孔模型</string>
-    <string name="acq_drawer_settings">系统设置</string>
-
-    <style name="AcqDrawerLightItem">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:minHeight">60dp</item>
-        <item name="android:background">?android:attr/selectableItemBackground</item>
-        <item name="android:drawableEnd">@drawable/ic_acq_drawer_next</item>
-        <item name="android:drawablePadding">14dp</item>
-        <item name="android:gravity">center_vertical|start</item>
-        <item name="android:paddingStart">24dp</item>
-        <item name="android:paddingEnd">24dp</item>
-        <item name="android:paddingTop">8dp</item>
-        <item name="android:paddingBottom">8dp</item>
-        <item name="android:textColor">#202632</item>
-        <item name="android:textSize">17sp</item>
-    </style>
-
 </resources>

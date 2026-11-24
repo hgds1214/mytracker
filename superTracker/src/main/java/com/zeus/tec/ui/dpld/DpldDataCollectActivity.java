@@ -81,7 +81,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Random;
-import androidx.drawerlayout.widget.DrawerLayout;
+
 public class DpldDataCollectActivity extends AppCompatActivity implements View.OnClickListener {
 
     ActivityDplpDataCollectBinding binding;
@@ -101,7 +101,6 @@ public class DpldDataCollectActivity extends AppCompatActivity implements View.O
             initClient();
             InitDetect();//1 40  10 400  100  4000 1000 40000
             initSeekBar();
-            initDrawer();
             SharedPreferences sharedPreferences = getSharedPreferences("user", MODE_PRIVATE);
             isNewPick = sharedPreferences.getBoolean("isBLE", false);
             InitGps();//锤击采集   自动采集
@@ -282,6 +281,7 @@ public class DpldDataCollectActivity extends AppCompatActivity implements View.O
         binding.tvProjectName.setText(dpldCache.dpldProjectInfo.projectName);
         binding.tvLotNumber.setText(dpldCache.dpldProjectInfo.lotNumber);
         binding.tvdetector.setText(dpldCache.dpldProjectInfo.detector);
+
     }
 
 
@@ -515,7 +515,7 @@ public class DpldDataCollectActivity extends AppCompatActivity implements View.O
         binding.tvFullScreen.setOnClickListener(this);
         binding.btnDataSave.setOnClickListener(this);
         binding.btnModel.setOnClickListener(this);
-       // binding.systemsettingbt.setOnClickListener(this);
+        binding.systemsettingbt.setOnClickListener(this);
         binding.ampStepSlider.setOnStepChangeListener(step -> {
              if (dpldCache.dpldProjectInfo.drillDesignDepth >= 50) {
                  ampStep = 1 + (step - 1) * binding.ampStepSlider.cof;
@@ -628,6 +628,7 @@ public class DpldDataCollectActivity extends AppCompatActivity implements View.O
                 break;
             }
             case R.id.btnSystemSetting: {
+                //fir(5000,20000);
                 int channelNumber = chartSampleList.size();
                 int dataLen = chartSampleList.get(0).size();
                 float [][] rawdata = new float[channelNumber][];
@@ -655,49 +656,7 @@ public class DpldDataCollectActivity extends AppCompatActivity implements View.O
             }
         }
     }
-    private void initDrawer() {
-        DrawerLayout drawer = findViewById(R.id.drawer_layout);
-        View panel = findViewById(R.id.drawer_panel);
 
-        // 换成第三张图左上角图标的实际 ID。
-        View openButton = findViewById(R.id.systemsettingbt);
-        openButton.setContentDescription("打开菜单");
-        openButton.setOnClickListener(v -> drawer.openDrawer(panel));
-
-        findViewById(R.id.btn_close_drawer)
-                .setOnClickListener(v -> drawer.closeDrawer(panel));
-
-        drawer.setScrimColor(0x99000000);
-
-        // 按采集页可用宽度计算。手机约占 74%，横屏和平板最多 360dp。
-        int maxWidth = Math.round(360 * getResources().getDisplayMetrics().density);
-        drawer.addOnLayoutChangeListener((v, left, top, right, bottom,
-                                          oldLeft, oldTop, oldRight, oldBottom) -> {
-            int windowWidth = right - left;
-            int panelWidth = Math.min(Math.round(windowWidth * 0.74f), maxWidth);
-
-            ViewGroup.LayoutParams params = panel.getLayoutParams();
-            if (panelWidth > 0 && params.width != panelWidth) {
-                params.width = panelWidth;
-                panel.setLayoutParams(params);
-            }
-        });
-
-        // 右侧三个 ID 换成你主界面现有按钮的 ID。
-        bindDrawerItem(drawer, panel, R.id.menu_log, R.id.tvShowDebug);
-        bindDrawerItem(drawer, panel, R.id.menu_model, R.id.btnModel);
-        bindDrawerItem(drawer, panel, R.id.menu_settings, R.id.btnSystemSetting);
-    }
-    private void bindDrawerItem(DrawerLayout drawer, View panel,
-                                int menuItemId, int existingButtonId) {
-        View existingButton = findViewById(existingButtonId);
-        findViewById(menuItemId).setOnClickListener(v -> {
-            drawer.closeDrawer(panel);
-            if (existingButton.isEnabled()) {
-                existingButton.performClick();
-            }
-        });
-    }
     private void fir() {
         try {
             dpldCache.filterConfig = TrapezoidFilterConfig.loadConfig(getSharedPreferences("trapezoidFilterConfig_sp", Context.MODE_PRIVATE));
