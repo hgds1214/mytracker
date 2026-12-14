@@ -137,6 +137,16 @@ android:layout_height="match_parent">
                     android:textColor="#BFD0EA"
                     android:textSize="14sp" />
                 <TextView
+                    android:id="@+id/timegrp"
+                    android:layout_marginTop="8dp"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="end"
+                    android:text=""
+                    android:textColor="#BFD0EA"
+                    android:textSize="14sp" />
+                <TextView
                     android:layout_marginTop="8dp"
                     android:id="@+id/tvPointCount"
                     android:layout_width="0dp"

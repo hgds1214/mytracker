@@ -28,6 +28,8 @@ import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.viewpager2.widget.ViewPager2;
 
@@ -86,6 +88,25 @@ public class DpldDataCollectActivity extends AppCompatActivity implements View.O
 
     ActivityDplpDataCollectBinding binding;
 
+    private final ActivityResultLauncher<Intent> filterLauncher =
+            registerForActivityResult(
+                    new ActivityResultContracts.StartActivityForResult(),
+                    result -> {
+                        if (result.getResultCode() != RESULT_OK) {
+                            return;
+                        }
+
+                        Intent data = result.getData();
+                        if (data == null) {
+                            return;
+                        }
+
+
+
+                        // 保存当前参数，并重新处理和显示数据
+                        fir();
+                    });
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -107,10 +128,6 @@ public class DpldDataCollectActivity extends AppCompatActivity implements View.O
             InitGps();//锤击采集   自动采集
             if (dpldCache.rawDataArray != null) {
                 int dataLen = dpldCache.rawDataArray[0].length;
-//                if (IOtool.isFileExists(dpldCache.dpldDrillFilePath+File.separator+"gxa4002DaqConfig.json"))
-//                {
-//                    gxa4002DaqConfig = loadConfig(dpldCache.dpldDrillFilePath+File.separator+"gxa4002DaqConfig.json");
-//                }
                 for (int i = 0; i < dpldCache.rawDataArray.length; i++) {
                     for (int j = 0; j < dataLen; j++) {
                         chartSampleList.get(i).add(new Entry(j, dpldCache.rawDataArray[i][j]));
@@ -132,8 +149,6 @@ public class DpldDataCollectActivity extends AppCompatActivity implements View.O
                 }
                 updateCursor(pickInfo.onsetIndex);
             }
-            // initHardwareParam();
-
         } catch (Exception ex) {
             ToastUtils.showLong(ex.getMessage());
         }
@@ -639,8 +654,13 @@ public class DpldDataCollectActivity extends AppCompatActivity implements View.O
                     rawdata[i] = ary;
                 }
                 dpldCache.rawDataArray = rawdata;
-                Intent intent = new Intent(this, FilterSettingActivity.class);
-                startActivity(intent);
+                Intent intent = new Intent(
+                        this,
+                        FilterSettingActivity.class);
+
+                filterLauncher.launch(intent);
+//                Intent intent = new Intent(this, FilterSettingActivity.class);
+//                startActivity(intent);
                 break;
             }
             case R.id.btnModel: {
@@ -942,12 +962,13 @@ public class DpldDataCollectActivity extends AppCompatActivity implements View.O
                                             pickInfo.onsetIndex = (int) (chartSampleList.get(collectNumber).size() * 0.66f + num1);
                                         }
                                         int a = pickInfo.onsetIndex;
+                                        //fir();
                                         // ToastUtils.showLong(pickInfo.toString());//  ToastUtils.showLong("coarseIndex"+pickInfo.coarseIndex+);
                                         initCursor();
                                         updateCursor(a);
                                     }
                                 }
-                                fir();
+
                                 break;
                             }
                             for (int i = 0; i < data.length; i = i + 4) {

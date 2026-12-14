@@ -3,6 +3,7 @@ package com.zeus.tec.util.Filter;
 import static com.zeus.tec.util.Filter.FilterUtils.calcSpectrum;
 
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.text.Editable;
@@ -16,6 +17,8 @@ import android.widget.Spinner;
 import android.widget.Switch;
 import android.widget.TextView;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.blankj.utilcode.util.ToastUtils;
@@ -63,6 +66,10 @@ public class FilterSettingActivity extends AppCompatActivity implements View.OnC
     private  int defransition =100;
 
     private  int maxfrq = 30000;
+
+    // 打开滤波页面，并处理返回结果
+
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -903,6 +910,8 @@ public class FilterSettingActivity extends AppCompatActivity implements View.OnC
                 DpldCache.newInstance().filterConfig = filterConfig;
                 CmswCache.newInstance().filterConfig = filterConfig;
                 TrapezoidFilterConfig.saveConfig(filterConfig,getSharedPreferences("trapezoidFilterConfig_sp", Context.MODE_PRIVATE));
+                Intent result = new Intent();
+                setResult(RESULT_OK, result);
                 finish();
                 break;
             }
