@@ -13,9 +13,13 @@ import com.zeus.tec.model.leida.main.PointParamter;
 import com.zeus.tec.model.leida.main.ReceiveBean;
 import com.zeus.tec.model.leida.main.mainReceiveThread;
 import com.zeus.tec.model.leida.main.sendMethod;
+import com.zeus.tec.model.utils.log.SuperLogUtil;
 import com.zeus.tec.ui.leida.util.INIutil;
 import com.zeus.tec.ui.leida.util.IOtool;
 import com.zeus.tec.ui.leida.util.TryParse;
+import com.zeus.tec.ui.ycs.YcsDataFileInfo;
+
+import org.greenrobot.eventbus.EventBus;
 
 import java.io.File;
 import java.net.DatagramSocket;
@@ -30,7 +34,7 @@ public class YcsMainCache {
     public ReceiveBean DeviceOper = null;
     public YcsDeviceStatus DeviceStatus = null;
     public YcsSendMethod SendMethod1 = null;
-    YcsReceiveThread receive = null;
+    public YcsReceiveThread receive = null;
     Thread ReceiveThread;
     private int datasize = 8124;
     private int outtime = 3200;
@@ -38,8 +42,8 @@ public class YcsMainCache {
     public int[] Frenquency = {1000, 2000, 4000};
 
     public String creatTime;
-
-
+    public SuperLogUtil superLogUtil ;
+    public YcsDataFileInfo ycsDataFileInfo ;
 
     public int DelayNumber;
     public int amp;
@@ -85,7 +89,7 @@ public class YcsMainCache {
     public String password = "";
     public int local_port = 2222;
     public int server_port = 1234;
-    public String server_ip = "192.168.43.30";
+    public String server_ip = "10.73.163.21";
 
     public int totalPoint ;
     public int currentPoint;
@@ -104,7 +108,7 @@ public class YcsMainCache {
             INIutil.writeproperties(tmpProperties,filePath);
         }
         if (IOtool.isFileExists(filePath)) {
-            server_ip = INIutil.readINI(filePath, "server_ip", "192.168.43.30");
+           // server_ip = INIutil.readINI(filePath, "server_ip", "192.168.43.30");
             String port = INIutil.readINI(filePath, "port", "1234");
             String time = INIutil.readINI(filePath, "OutTime", "1000");
 
@@ -138,7 +142,6 @@ public class YcsMainCache {
     public static YcsMainCache GetInstance() {
         if (_instance == null) {
             _instance = new YcsMainCache();
-
         }
 //        if (_instance.pointList.isEmpty()) {
 //            _instance.pointList.add(new PointParamter("序号", "时间", "距离"));
@@ -232,7 +235,17 @@ public class YcsMainCache {
         return SendMethod1.GetSetting(sendSocket, server_ip, local_port, FileName, RAreaX, RAreaY, RAreaZ, TArea, MSpacing, SampleCount, SampleIntervel, TFreq, StackCount, PlusPower, SampleTimes, GYOThreshold);
     }
 
+    public List<float[]> GetChData (byte Amp,float fs){
+        return  SendMethod1.GetChData(sendSocket, server_ip, local_port, server_port, Amp,fs);
+    }
+
+    public int SendWaveTest (byte sendFs,short waveNumber){
+        return  SendMethod1.SendWaveTest(sendSocket, server_ip, local_port, server_port, sendFs,waveNumber);
+    }
+
     public List<FileBean> GetFilesName() {
         return SendMethod1.GetCatalogue(sendSocket, server_ip, local_port, server_port);
     }
+
+    //dark card //equities card skill fuwen  end_load --add baby
 }

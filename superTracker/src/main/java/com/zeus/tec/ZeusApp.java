@@ -20,7 +20,7 @@ import io.objectbox.android.Admin;
 import okhttp3.OkHttpClient;
 
 import com.zeus.tec.model.utils.OKHttpUpdateHttpService;
-import com.zhy.http.okhttp.OkHttpUtils;
+//import com.zhy.http.okhttp.OkHttpUtils;
 
 /**
  * Created by AllenWang on 2022/8/4.
@@ -80,6 +80,6 @@ public class ZeusApp extends Application {
                 .connectTimeout(20000L, TimeUnit.MILLISECONDS)
                 .readTimeout(20000L, TimeUnit.MILLISECONDS)
                 .build();
-        OkHttpUtils.initClient(okHttpClient);
+       // OkHttpUtils.initClient(okHttpClient);
     }
 }

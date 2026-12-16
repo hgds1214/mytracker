@@ -184,7 +184,6 @@
                         android:spinnerMode="dropdown" />
 
                 </LinearLayout>
-
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="0.5dp"
@@ -329,7 +328,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="打点距离(CM)"
+                        android:text="打点距离(cm)"
                         android:textColor="#ff606060"
                         android:textSize="14sp" />
 
@@ -350,7 +349,38 @@
                     android:layout_width="match_parent"
                     android:layout_height="0.5dp"
                     android:background="#E5E5E5" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingLeft="16dp"
+                    android:paddingRight="16dp">
 
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="延迟采集(min)"
+                        android:textColor="#ff606060"
+                        android:textSize="14sp" />
+
+                    <EditText
+
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:gravity="right|center_vertical"
+                        android:hint="（1-1000）"
+                        android:inputType="number"
+                        android:maxLength="5"
+                        android:paddingLeft="10dp"
+                        android:textColor="#333333"
+                        android:textColorHint="#bbbbbb" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="0.5dp"
+                    android:background="#E5E5E5" />
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="48dp"

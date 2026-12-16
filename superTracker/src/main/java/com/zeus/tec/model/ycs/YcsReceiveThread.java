@@ -3,6 +3,7 @@ package com.zeus.tec.model.ycs;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.nfc.Tag;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Message;
 import android.util.Log;
@@ -13,11 +14,13 @@ import androidx.annotation.NonNull;
 import com.blankj.utilcode.util.LogUtils;
 import com.zeus.tec.model.leida.main.MainCache;
 import com.zeus.tec.model.leida.main.PackageProperty;
+import com.zeus.tec.model.utils.log.SuperLogUtil;
 import com.zeus.tec.ui.leida.util.ConvertCode;
 
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.nio.ByteOrder;
+import java.util.HexFormat;
 
 public class YcsReceiveThread {
 
@@ -29,7 +32,7 @@ public class YcsReceiveThread {
     int No = 0;
     Context context;
     PackageProperty property = new PackageProperty();
-
+    public SuperLogUtil superLogUtil ;
     public YcsReceiveThread(int data_size, int TimeOut, int port, Context context){
         this.date_size = data_size;
         this.TimeOut = TimeOut;
@@ -50,7 +53,6 @@ public class YcsReceiveThread {
             }
             finally
             {
-
             }
         }
         No = 0;
@@ -83,8 +85,22 @@ public class YcsReceiveThread {
         byte[] buffer = new byte[date_size];
         try
         {
+
             DatagramPacket packet = new DatagramPacket(buffer,buffer.length);
             client.receive(packet);
+            int len = packet.getLength();
+//            superLogUtil.d("接收长度：" + len,
+//                    HexFormat.ofDelimiter(" ").withUpperCase().formatHex(packet.getData(),packet.getOffset(),packet.getOffset() + len));
+//            if (len>500){
+//                superLogUtil.d("收到:",len+"字节");
+//            }
+//            else {
+//                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+//                    superLogUtil.d("接收长度：" + len,
+//            HexFormat.ofDelimiter(" ").withUpperCase().formatHex(packet.getData(),packet.getOffset(),packet.getOffset() + len));
+//                }
+//            }
+
             int size =  packet.getLength();
             byte[] c_short = new byte[2];
             int length = 0;
@@ -427,6 +443,16 @@ public class YcsReceiveThread {
                                     System.arraycopy(property.data, begin, data, 0, DataLength);
                                     cache.DeviceOper.Set(data);
                                 }
+                            }
+                            else if (Sign == (byte) 0x61){
+                               int DataLength = 3*512*2;
+                               int begin = 2;
+                               int length = property.data_length-begin;
+                               if (length==DataLength){
+                                   byte[] data = new byte[DataLength];
+                                   System.arraycopy(property.data,begin,data,0,DataLength);
+                                   cache.DeviceOper.Set(data);
+                               }
                             }
                         }
                     }

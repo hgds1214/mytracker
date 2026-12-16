@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#F7F8F9">
+    <!-- 标题 -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="35dp"
+        android:gravity="center_vertical"
+        android:paddingStart="5dp"
+        android:text="🎛️ 采集参数"
+        android:textSize="17sp"
+        android:textStyle="bold"
+        android:textColor="#263238"
+        android:background="#FFFFFF"/>
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="1dp">
+            <!-- 采样长度 -->
+            <LinearLayout
+                style="@style/GprSettingCard">
+                <TextView
+                    style="@style/GprSettingTitle"
+                    android:text=" 采样长度"/>
+                <Spinner
+                    android:id="@+id/spSampleLength"
+                    style="@style/GprSpinner"/>
+            </LinearLayout>
+            <!-- 采样频率 -->
+            <LinearLayout
+                style="@style/GprSettingCard">
+                <TextView
+                    style="@style/GprSettingTitle"
+                    android:text=" 采样频率"/>
+                <Spinner
+                    android:id="@+id/spFrequency"
+                    style="@style/GprSpinner"/>
+            </LinearLayout>
+            <!-- 采集间隔 -->
+            <LinearLayout
+                style="@style/GprSettingCard">
+                <TextView
+                    style="@style/GprSettingTitle"
+                    android:text=" 采集间隔(ms)"/>
+                <SeekBar
+                    android:id="@+id/seekInterval"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:max="900"
+                    android:progress="0"/>
+                <TextView
+                    android:id="@+id/tvInterval"
+                    style="@style/GprValueText"
+                    android:text="150 ms"/>
+            </LinearLayout>
+            <!-- 延迟点数 -->
+            <LinearLayout
+                style="@style/GprSettingCard">
+                <TextView
+                    style="@style/GprSettingTitle"
+                    android:text="延迟点数"/>
+                <SeekBar
+                    android:id="@+id/seekDelay"
+                    android:max="100"
+                    android:progress="0"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"/>
+                <TextView
+                    android:id="@+id/tvDelay"
+                    style="@style/GprValueText"
+                    android:text="0"/>
+            </LinearLayout>
+            <!-- 放大倍数 -->
+            <LinearLayout
+                style="@style/GprSettingCard">
+                <TextView
+                    style="@style/GprSettingTitle"
+                    android:text="放大倍数"/>
+                <SeekBar
+                    android:id="@+id/seekGain"
+                    android:max="63"
+                    android:progress="20"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"/>
+                <TextView
+                    android:id="@+id/tvGain"
+                    style="@style/GprValueText"
+                    android:text="20级 23.5dB"/>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+    <!--底部按钮-->
+    <Button
+        android:id="@+id/btnApply"
+        android:layout_width="match_parent"
+        android:layout_height="35dp"
+        android:layout_marginRight="12dp"
+        android:layout_marginLeft="12dp"
+        android:layout_marginTop="5dp"
+        android:layout_marginBottom="5dp"
+        android:text="设置参数"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        android:textColor="#FFFFFF"
+        android:background="@drawable/bg_apply_button"/>
+</LinearLayout>

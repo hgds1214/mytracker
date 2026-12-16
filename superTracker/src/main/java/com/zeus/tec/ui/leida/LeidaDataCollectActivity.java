@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Environment;
@@ -22,6 +23,7 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.blankj.utilcode.util.ToastUtils;
+import com.blankj.utilcode.util.ZipUtils;
 import com.zeus.tec.R;
 import com.zeus.tec.databinding.ActivityLeidaDataCollectBinding;
 import com.zeus.tec.db.TrackerDBManager;
@@ -45,10 +47,15 @@ import com.zeus.tec.model.utils.FeedbackUtil;
 import com.zeus.tec.model.utils.log.SuperLogUtil;
 
 
+import java.net.DatagramPacket;
+import java.net.DatagramSocket;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 public class LeidaDataCollectActivity extends AppCompatActivity {
 
@@ -89,16 +96,81 @@ public class LeidaDataCollectActivity extends AppCompatActivity {
         programParamterButton = binding.tvProgramParamter;
         cache = MainCache.GetInstance();
         cache.FileSavePath = privatePath;
+        superLogUtil = new SuperLogUtil(this);
+
+     //   cache.CreatIPReceiceThread();
         LoadLastProject();
         cache.CreatReceiveThread(LeidaDataCollectActivity.this);
-
         cache.CreatSendSocket();
+        cache.receive.superLogUtil = superLogUtil;
+        cache.superLogUtil = superLogUtil;
+        getIP();
+        initListener();
+    }
+
+    private void getIP (){
         Thread th = new Thread(this::RefreshStatus);
         th.start();
-        //cache.GetDeviceStatus();
-        initListener();
-        //gethotspotDevice();
+        Thread th1 = new Thread(() -> {
+            try {
+                byte[] buffer = new byte[1024];
+                rec_client = new DatagramSocket(2425);
+                DatagramPacket packet = new DatagramPacket(buffer, buffer.length);
+                rec_client.receive(packet);
+                cache.server_ip = packet.getAddress().getHostAddress();
+                SharedPreferences sp = this.getSharedPreferences(PREF, Context.MODE_PRIVATE);
+                sp.edit()
+                        .putString(KEY_IP, packet.getAddress().getHostAddress())
+                        .putInt(KEY_PORT, 1234)
+                        .apply();
+                RefreshStatus();
+            } catch (Exception ex) {
+                ToastUtils.showLong(ex.getMessage());
+            }
+        });
+        th1.start();
     }
+
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        startUdpLoop();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        stopUdpLoop();
+    }
+
+
+
+    private void startUdpLoop() {
+        stopUdpLoop();  // 防止重复启动
+        scheduler = Executors.newSingleThreadScheduledExecutor();
+
+        scheduler.scheduleAtFixedRate(() -> {
+            try {
+                RefreshStatus();
+            } catch (Exception e) {
+                ToastUtils.showLong(e.getMessage());
+            }
+        }, 0, 5, TimeUnit.SECONDS);
+    }
+
+    private void stopUdpLoop() {
+        if (scheduler != null) {
+            scheduler.shutdownNow();
+            scheduler = null;
+        }
+
+    }
+    private ScheduledExecutorService scheduler;
+    public DatagramSocket rec_client = null;
+    private static final String PREF = "udp_config";
+    private static final String KEY_IP = "udp_ip";
+    private static final String KEY_PORT = "udp_port";
 
     public AlarmCallback alarmCallback = new AlarmCallback() {
         @Override
@@ -132,6 +204,7 @@ public class LeidaDataCollectActivity extends AppCompatActivity {
         binding.tvDownload.setOnClickListener(v -> tvDownload_click());
         binding.tvDelete.setOnClickListener(v -> tvDelete_click());
         binding.ivBack.setOnClickListener(V -> ivBackClick());
+        binding.tvShowDebug.setOnClickListener(view -> superLogUtil.show());
     }
 
     private void setDeviveClick() {
@@ -139,9 +212,12 @@ public class LeidaDataCollectActivity extends AppCompatActivity {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         String filePath = cache.FileSavePath + "/" + "sys.properties";
         View view2 = View.inflate(LeidaDataCollectActivity.this, R.layout.set_device_ip, null);
-        final EditText deviceIP = (EditText) view2.findViewById(R.id.et_device_ip);
-        deviceIP.setText( INIutil.readINI(filePath,"server_ip","192.168.43.100"));
-        final Button btn = (Button) view2.findViewById(R.id.btn_sure);
+        final EditText deviceIP = view2.findViewById(R.id.et_device_ip);
+        SharedPreferences sp = this.getSharedPreferences(PREF, Context.MODE_PRIVATE);
+
+        deviceIP.setText(sp.getString(KEY_IP,"192.168.40.100"));
+       // deviceIP.setText( INIutil.readINI(filePath,"server_ip","192.168.43.100"));
+        final Button btn = view2.findViewById(R.id.btn_sure);
         builder.setTitle("IP").setIcon(R.mipmap.ic_launcher).setView(view2).setInverseBackgroundForced(false);
         AlertDialog dialog = builder.create();
         dialog.show();
@@ -152,7 +228,7 @@ public class LeidaDataCollectActivity extends AppCompatActivity {
            datacache.server_ip = deviceIP.getText().toString();
             Properties properties = new Properties();
             properties.setProperty("server_ip",cache.server_ip);
-            INIutil.writeproperties(properties,filePath);
+            INIutil.writeproperties(properties ,filePath);
             ToastUtils.showLong("IP:"+cache.server_ip+"设置成功");
         });
     }
@@ -195,6 +271,7 @@ public class LeidaDataCollectActivity extends AppCompatActivity {
             binding.tvPointRecord.setTextColor(Color.WHITE);
             programParamterButton.setBackgroundResource(R.drawable.btn_finish_bg);
             programParamterButton.setTextColor(Color.BLACK);
+
         }
     }
 
@@ -288,10 +365,8 @@ public class LeidaDataCollectActivity extends AppCompatActivity {
                             task.execute();
                         }
                     }
-
                     @Override
                     public void onNegativeButtonClick() {
-
                     }
                 });
             }
@@ -528,19 +603,26 @@ public class LeidaDataCollectActivity extends AppCompatActivity {
                     binding.tvDataDownload.setEnabled(true);
                     binding.tvBuildProgram.setEnabled(true);
                     binding.tvPoint.setEnabled(true);
+                    failTime=0;
                 });
             }
         } else {
             ((Activity) context1).runOnUiThread(() -> {
-                binding.ivStep1.setState(3);
-                binding.tvStep1Text.setText("设备连接失败,请检查手机热点是否打开");
-                binding.startButton.setEnabled(false);
-                binding.tvBuildProgram.setEnabled(false);
+                if (failTime>=1){
+                    binding.ivStep1.setState(3);
+                    binding.tvStep1Text.setText("设备连接失败,请检查手机热点是否打开");
+                    binding.startButton.setEnabled(false);
+                    binding.tvBuildProgram.setEnabled(false);
+                    failTime=0;
+                }
+                else {
+                    failTime++;
+                }
                // binding.tvPoint.setEnabled(false);
             });
         }
     }
-
+    private int failTime = 0;
     private void LoadLastProject() {
        // String ProductName = "";
 
@@ -595,7 +677,6 @@ public class LeidaDataCollectActivity extends AppCompatActivity {
 
             @Override
             public void onNegativeButtonClick() {
-
             }
         });
     }
@@ -695,6 +776,11 @@ public class LeidaDataCollectActivity extends AppCompatActivity {
         try {
             cache.CloseReceiveThread();
             cache.closeSendSocket();
+            if (rec_client!=null){
+                // rec_client.disconnect();
+                rec_client.close();
+            }
+
         } catch (Exception ex) {
             ToastUtils.showLong(ex.getLocalizedMessage());
         }
@@ -702,6 +788,7 @@ public class LeidaDataCollectActivity extends AppCompatActivity {
 
     @Override
     public void onBackPressed() {
+        super.onBackPressed();
         try {
             cache.closeSendSocket();
             finish();

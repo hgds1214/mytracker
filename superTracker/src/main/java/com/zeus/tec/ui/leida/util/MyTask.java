@@ -1,5 +1,6 @@
 package com.zeus.tec.ui.leida.util;
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
 import android.content.DialogInterface;
@@ -102,7 +103,6 @@ public class MyTask extends AsyncTask<Void, Integer, Void> {
             ((Activity) context).runOnUiThread(new Runnable() {
                 @Override
                 public void run() {
-
                     progressBar.setVisibility(View.GONE);
                     stepview.setText("下载失败");
                     fastToast.showToast("数据文件下载失败");
@@ -113,6 +113,7 @@ public class MyTask extends AsyncTask<Void, Integer, Void> {
         return null;
     }
 
+    @SuppressLint("SuspiciousIndentation")
     private boolean DownloadFile(String dataName)  {
         Boolean complete = false;
         String save_file ;
@@ -157,6 +158,9 @@ public class MyTask extends AsyncTask<Void, Integer, Void> {
         }
         final int[] exit = {0};
         try {
+            if (IOtool.isFileExists(tmp_file)){
+                FileUtils.delete(tmp_file);
+            }
             if (IOtool.isFileExists(save_file)) {
                 condition = lock.newCondition();
                 lock.lock();
@@ -177,6 +181,9 @@ public class MyTask extends AsyncTask<Void, Integer, Void> {
                 });
                 condition.await();
                 lock.unlock();
+            }
+            if (IOtool.isFileExists(save_file)){
+                FileUtils.delete(save_file);
             }
             if (exit[0] == 1) {
                 return complete;
@@ -207,8 +214,12 @@ public class MyTask extends AsyncTask<Void, Integer, Void> {
                         publishProgress(100);
                         break;
                     } else {
-                        double tmp = ((CurrentLength*100.0)/ TotalLength);
-                        publishProgress((int) tmp);
+                        int tmp = (int)((CurrentLength*100.0)/ TotalLength);
+                        if (tmp>currentValue)
+                        {
+                            currentValue = tmp;
+                            publishProgress( tmp);
+                        }
                     }
                 }
             }
@@ -271,10 +282,12 @@ public class MyTask extends AsyncTask<Void, Integer, Void> {
 
     }
 
+    private int currentValue =0;
     @Override
     protected void onProgressUpdate(Integer... values) {
         super.onProgressUpdate(values);
         progressBar.setProgress(values[0]);
+        this.stepview.setText(String.valueOf(values[0]));
     }
 
 }

@@ -1,0 +1,86 @@
+<ScrollView
+
+    xmlns:android="http://schemas.android.com/apk/res/android"
+
+    android:layout_width="match_parent"
+
+    android:layout_height="match_parent">
+
+
+    <LinearLayout
+        android:padding="5dp"
+        android:orientation="vertical"
+        android:background="#f8f9ec"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+        <TextView
+            android:layout_height="wrap_content"
+            android:layout_width="wrap_content"
+            android:text="采集参数"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="#222222"/>
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="#DDDDDD"/>
+        <TextView
+            android:text="采样点数"
+            android:layout_height="wrap_content"
+            android:layout_width="match_parent"
+            style="@style/SettingLabel"
+            />
+        <Spinner
+            android:id="@+id/spSampleLengthSet"
+            android:layout_height="wrap_content"
+            android:layout_width="match_parent"
+            style="@style/SettingLabel"/>
+        <TextView
+            android:text="采样频率"
+            android:layout_height="wrap_content"
+            android:layout_width="match_parent"
+            style="@style/SettingLabel"/>
+        <Spinner
+            android:id="@+id/spFrequencySet"
+            android:layout_height="wrap_content"
+            android:layout_width="match_parent"
+            style="@style/SettingLabel"/>
+        <TextView
+            android:text="采样间隔"
+            android:layout_height="wrap_content"
+            android:layout_width="match_parent"
+            style="@style/SettingLabel"/>
+        <Spinner
+            android:id="@+id/spSamplingInterval"
+            android:layout_height="wrap_content"
+            android:layout_width="match_parent"
+            style="@style/SettingLabel"/>
+        <TextView
+            android:text="放大倍数"
+            android:layout_height="wrap_content"
+            android:layout_width="match_parent"
+            style="@style/SettingLabel"/>
+        <SeekBar
+            android:id="@+id/seekGain"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"/>
+        <Switch
+            android:id="@+id/swAutoGain"
+            android:text="自动增益"
+            android:layout_height="wrap_content"
+            android:layout_width="match_parent"
+            style="@style/SettingLabel"
+            android:textSize="16sp"/>
+        <Button
+            android:id="@+id/settingParamsBtn"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:layout_marginBottom="10dp"
+            android:text="设置参数"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_chart_card"
+            />
+    </LinearLayout>
+
+
+</ScrollView>

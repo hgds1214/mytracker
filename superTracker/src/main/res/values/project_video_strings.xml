@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="project_video_title">拍摄现场视频</string>
+    <string name="project_video_permission_message">请允许使用相机，以录制 5 秒现场视频。</string>
+    <string name="project_video_permission">授权相机</string>
+    <string name="project_video_settings">前往应用设置</string>
+    <string name="project_video_camera_opening">正在打开相机…</string>
+    <string name="project_video_camera_failed">无法打开后置相机，请确认设备支持相机且未被其他应用占用。</string>
+    <string name="project_video_retry_camera">重试打开相机</string>
+    <string name="project_video_aim">对准检测现场，点击下方按钮开始录制。</string>
+    <string name="project_video_record">开始录制</string>
+    <string name="project_video_starting">正在启动录制…</string>
+    <string name="project_video_elapsed">录制中 · %1$.1f / 5.0 秒</string>
+    <string name="project_video_saving">正在保存并检查视频…</string>
+    <string name="project_video_failed">录制未完成，请重新拍摄。</string>
+    <string name="project_video_invalid">视频不足 5 秒或文件读取失败，请重新拍摄。</string>
+</resources>

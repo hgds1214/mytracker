@@ -2,12 +2,15 @@ package com.zeus.tec.model.leida.main;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Message;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 
+import com.blankj.utilcode.util.ToastUtils;
+import com.zeus.tec.model.utils.log.SuperLogUtil;
 import com.zeus.tec.ui.leida.util.ConvertCode;
 
 import java.net.DatagramPacket;
@@ -16,10 +19,12 @@ import java.net.InetAddress;
 import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.time.LocalDateTime;
+import java.util.HexFormat;
 
 public class mainReceiveThread {
     private volatile Boolean stop = false;
-    public int date_size = 1024;
+    public int date_size = 1024*8;
     public DatagramSocket client = null;
     public int TimeOut = 3000;
     public int port = 2223;
@@ -27,8 +32,9 @@ public class mainReceiveThread {
     Context context;
     PackageProperty property = new PackageProperty();
 
+    public SuperLogUtil superLogUtil;
     public mainReceiveThread(int data_size,int TimeOut,int port,Context context){
-        this.date_size = data_size;
+        this.date_size = data_size*8;
         this.TimeOut = TimeOut;
         this.port = port;
         this.context = context;
@@ -39,6 +45,7 @@ public class mainReceiveThread {
             try
             {
                 client = new DatagramSocket(2223);
+                client.setReceiveBufferSize(256 * 1024);
             }
             catch (Exception ex)
             {
@@ -83,6 +90,18 @@ public class mainReceiveThread {
            int size =  packet.getLength();
             byte[] c_short = new byte[2];
             int length = 0;
+//            superLogUtil.d("接收长度：" + size,
+//                    HexFormat.ofDelimiter(" ").withUpperCase().formatHex(packet.getData(),packet.getOffset(),packet.getOffset() + size));
+
+//            if (size>100){
+//                superLogUtil.d("收到",size+"字节|time:"+ System.currentTimeMillis());
+//            }
+//            else {
+//                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+//                    superLogUtil.d("接收长度" + size,
+//                            HexFormat.ofDelimiter(" ").withUpperCase().formatHex(packet.getData(),packet.getOffset(),packet.getOffset() + size));
+//                }
+//            }
             if (size > 0)
             {
                 for (int i = 0; i < size; i++)
@@ -177,7 +196,6 @@ public class mainReceiveThread {
                                         c_short[1] = property.msb[1];
                                         try
                                         {
-                                          //  length = ConvertCode.getint16(c_short[0],c_short[1]);
                                             length = ConvertCode.getint16(c_short,ByteOrder.BIG_ENDIAN);
                                         }
                                         catch (Exception ex)
@@ -224,7 +242,6 @@ public class mainReceiveThread {
                                 long time = System.currentTimeMillis();
                                 ExplainMessage(property);
                                 time = System.currentTimeMillis();
-
                             }
                         }
                     }
@@ -233,7 +250,8 @@ public class mainReceiveThread {
         }
         catch (Exception ex)
         {
-            ex.printStackTrace();
+            ToastUtils.showLong(ex.getMessage());
+           // ex.printStackTrace();
             return;
         }
         finally
@@ -241,7 +259,7 @@ public class mainReceiveThread {
 
         }
     }
-
+    String FileName;
     private void ExplainMessage(PackageProperty property)
     {
         MainCache cache = MainCache.GetInstance();
@@ -304,7 +322,7 @@ public class mainReceiveThread {
                                 // string ss = System.Text.Encoding.Default.GetString(buffer);
                                 // String ss = ByteBuffer.wrap(buffer).order(ByteOrder.LITTLE_ENDIAN).ge;
                                 String ss = new String(buffer);
-                                String FileName = "";
+                                 FileName = "";
                                 char [] ssChar =  ss.toCharArray();
                                 for (int j = 0; j < ss.length(); j++)
                                 {
@@ -337,7 +355,7 @@ public class mainReceiveThread {
                                             int DataLength = 0;
                                             DataLength = ConvertCode.getushort(property.data,index);
                                             index += 2;
-                                            int begin = 1 + 1 + 32 + 4 + 4 + 2;
+                                            int begin =44;// 1 + 1 + 32 + 4 + 4 + 2;
                                             int length = property.data_length - begin;
                                             if (length == DataLength)
                                             {

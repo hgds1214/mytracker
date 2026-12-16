@@ -137,8 +137,8 @@ public class YcsProjectSettingActivity extends AppCompatActivity {
             ToastUtils.showLong("陀螺阈值不能为空");
         }
         float edtGyro = Float.parseFloat(edtGyroStr);
-        if (edtGyro < 50) {
-            ToastUtils.showLong("陀螺阈值必须大于50！");
+        if (edtGyro < 1) {
+            ToastUtils.showLong("陀螺阈值必须大于1！");
             return;
         }
         //发射能量 10，20，40
@@ -250,7 +250,6 @@ public class YcsProjectSettingActivity extends AppCompatActivity {
                 , cache.sendFrenquency, cache.overLayNumber, cache.sendEnergyIndex, cache.sampleTimeIndex, cache.gyro);
         if (result == 1)
             //测试
-
             if (true) {
                 String dataFilePath = PathUtils.getExternalAppFilesPath() + File.separator + "YcsData" + File.separator + cache.projectName;
                 if (!FileUtils.createOrExistsDir(dataFilePath)) {
@@ -281,9 +280,6 @@ public class YcsProjectSettingActivity extends AppCompatActivity {
                     }
                     ToastUtils.showLong("设备项目创建成功");
                 }
-            } else if (false) {
-                // Toast.makeText(this,"设备通讯数失败",Toast.LENGTH_SHORT);
-                ToastUtils.showLong("设备通讯失败");
             }
     }
 

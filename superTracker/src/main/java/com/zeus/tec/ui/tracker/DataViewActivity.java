@@ -121,7 +121,6 @@ public class DataViewActivity extends AppCompatActivity {
                         break;
                     case R.id.tv_export:
                         doDelect(dataListAdapter.getItem(position));
-
                         break;
                     case R.id.tv_continue:
                         doContinue(dataListAdapter.getItem(position));
@@ -277,7 +276,7 @@ public class DataViewActivity extends AppCompatActivity {
     private void loadData(int pageNum) {
         List<DrillHoleInfo> drillHoleInfos = query.find(pageNum * pageSize, pageSize);
         if (pageNum == 0) {
-            dataListAdapter.setNewInstance(new ArrayList<DrillHoleInfo>());
+            dataListAdapter.setNewInstance(new ArrayList<>());
         }
         if (drillHoleInfos == null || drillHoleInfos.isEmpty()) {
             hasMore = false;

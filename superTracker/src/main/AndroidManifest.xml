@@ -1,23 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    package="com.zeus.tec">
+    package="com.zeus.tec" >
 
+    <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
     <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" /> <!-- Required to run keep-alive service when targeting API 28 or higher -->
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.VIBRATE" /> <!-- 应用使用蓝牙的权限 -->
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" /> <!-- Required to run keep-alive service when targeting API 28 or higher -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" /> <!-- 应用使用蓝牙的权限 -->
     <uses-permission android:name="android.permission.BLUETOOTH" /> <!-- 启动设备发现或操作蓝牙设置的权限 -->
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
     <!--
  true 表示手机必须支持BLE，否则无法安装！
 	这里设为false, 运行后在Activity中检查
@@ -25,53 +32,156 @@
     <uses-feature
         android:name="android.hardware.bluetooth_le"
         android:required="false" />
-
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
     <application
         android:name=".ZeusApp"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:largeHeap="true"
         android:requestLegacyExternalStorage="true"
         android:resizeableActivity="true"
-        android:theme="@style/AppTheme"
-        tools:ignore="AllowBackup,GoogleAppIndexingWarning">
+        android:theme="@style/AppTheme.NoActionBar"
+        tools:ignore="AllowBackup,GoogleAppIndexingWarning" >
+        <activity android:name="com.zeus.tec.ui.GPR.analysis.GprAnalysisActivity"
+            android:exported="false" android:label="雷达数据分析"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+        <activity android:name="com.zeus.tec.ui.GPR.GprProjectManagerActivity"
+            android:exported="false" android:label="项目文件"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+        <provider android:name="com.zeus.tec.ui.GPR.GprShareFileProvider"
+            android:authorities="${applicationId}.gpr.files" android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/gpr_share_paths" />
+        </provider>
+
+        <activity
+            android:name=".ui.dpld.DpldSystemSettingActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.dpld.ProjectVideoCaptureActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.GPR.GprCollectActivity"
+            android:configChanges="orientation|screenSize"
+            android:exported="false"
+            android:screenOrientation="landscape" />
+        <activity
+            android:name=".ui.GPR.GprProjectActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.dpld.BoreholeResultActivity"
+            android:exported="false" />
+        <activity
+            android:name=".util.Filter.FilterSettingActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.CMSW.CmswAnchorInfoActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.CMSW.CmswDataViewActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.CMSW.CmswProjectActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.CMSW.CmswCollectActivity"
+            android:configChanges="orientation|screenSize"
+            android:exported="false" />
+        <activity
+            android:name=".ui.CMSW.CmswMainActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.dpld.DpldDataBrowserActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.dpld.DpldProjectActivity"
+            android:configChanges="orientation|screenSize"
+            android:exported="false" />
+        <activity
+            android:name=".ui.dpld.GXA4002ConfigActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.dpld.DpldDataCollectActivity"
+            android:configChanges="orientation|screenSize"
+            android:exported="false" />
+        <activity
+            android:name=".ui.dpld.DpldMainActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.ycs.YcsMATestActivity"
+            android:exported="false" >
+            <meta-data
+                android:name="android.app.lib_name"
+                android:value="" />
+        </activity>
+        <activity
+            android:name=".ui.WaterQualityAnalyzer.WaterqualityAnalyzer_Activity"
+            android:exported="false" >
+            <meta-data
+                android:name="android.app.lib_name"
+                android:value="" />
+        </activity>
+        <activity
+            android:name=".ui.tracker.VirtualCollectActivity"
+            android:exported="false"
+            android:theme="@style/Theme.ZeusTec" >
+            <meta-data
+                android:name="android.app.lib_name"
+                android:value="" />
+        </activity>
+        <activity
+            android:name=".ui.ycs.YcsMergeDataActivity"
+            android:exported="false"
+            android:label="@string/title_activity_ycs_merge_data"
+            android:screenOrientation="landscape" >
+
+            <!-- android:theme="@style/AppTheme.NoActionBar"> -->
+            <meta-data
+                android:name="android.app.lib_name"
+                android:value="" />
+        </activity>
         <activity
             android:name=".ui.ycs.YcsSettingActivity"
-            android:exported="false">
+            android:exported="false" >
             <meta-data
                 android:name="android.app.lib_name"
                 android:value="" />
         </activity>
         <activity
             android:name=".ui.ycs.YcsDataViewActivity"
-            android:exported="false">
+            android:exported="false" >
             <meta-data
                 android:name="android.app.lib_name"
                 android:value="" />
         </activity>
         <activity
             android:name=".ui.ycs.YcsMainActivity"
-            android:exported="false">
+            android:exported="false" >
             <meta-data
                 android:name="android.app.lib_name"
                 android:value="" />
         </activity>
         <activity
             android:name=".ui.ycs.YcsProjectSettingActivity"
-            android:exported="false">
+            android:exported="false" >
             <meta-data
                 android:name="android.app.lib_name"
                 android:value="" />
         </activity>
         <activity
             android:name=".ui.ycs.YcsDataCollectActivity"
-            android:exported="false">
+            android:exported="false" >
             <meta-data
                 android:name="android.app.lib_name"
                 android:value="" />
         </activity>
         <activity
             android:name=".ui.maoganDataUpload.MaoganMainActivity"
-            android:exported="false">
+            android:exported="false" >
             <meta-data
                 android:name="android.app.lib_name"
                 android:value="" />
@@ -79,15 +189,15 @@
         <activity
             android:name=".ui.leida.MergeSampleActivity"
             android:exported="false"
-            android:screenOrientation="landscape">
+            android:screenOrientation="landscape" >
             <meta-data
                 android:name="android.app.lib_name"
                 android:value="" />
         </activity>
         <activity
-            android:name="com.zeus.tec.ui.test.zkds.EncoderWorkingActivity"
+            android:name=".ui.test.zkds.EncoderWorkingActivity"
             android:exported="false"
-            android:screenOrientation="portrait">
+            android:screenOrientation="portrait" >
             <meta-data
                 android:name="android.app.lib_name"
                 android:value="" />
@@ -100,7 +210,7 @@
         <activity
             android:name=".ui.leida.MiraSampleActivity"
             android:exported="false"
-            android:screenOrientation="landscape">
+            android:screenOrientation="landscape" >
             <meta-data
                 android:name="android.app.lib_name"
                 android:value="" />
@@ -108,7 +218,7 @@
         <activity
             android:name=".ui.leida.leidaHelpActivity"
             android:exported="false"
-            android:screenOrientation="portrait">
+            android:screenOrientation="portrait" >
             <meta-data
                 android:name="android.app.lib_name"
                 android:value="" />
@@ -116,7 +226,7 @@
         <activity
             android:name=".ui.leida.leidaDetailActivity"
             android:exported="false"
-            android:screenOrientation="portrait">
+            android:screenOrientation="portrait" >
             <meta-data
                 android:name="android.app.lib_name"
                 android:value="" />
@@ -124,55 +234,55 @@
         <activity
             android:name=".ui.leida.LeidaDataveiewActivity"
             android:exported="false"
-            android:screenOrientation="portrait">
+            android:screenOrientation="portrait" >
             <meta-data
                 android:name="android.app.lib_name"
                 android:value="" />
         </activity>
         <activity
-            android:name="com.zeus.tec.ui.directionfinder.directionfinderDataDetailActivity"
+            android:name=".ui.directionfinder.directionfinderDataDetailActivity"
             android:exported="false"
-            android:screenOrientation="portrait">
+            android:screenOrientation="portrait" >
             <meta-data
                 android:name="android.app.lib_name"
                 android:value="" />
         </activity>
         <activity
-            android:name="com.zeus.tec.ui.directionfinder.directionfinderDataViewActivity"
+            android:name=".ui.directionfinder.directionfinderDataViewActivity"
             android:exported="false"
-            android:screenOrientation="portrait">
+            android:screenOrientation="portrait" >
             <meta-data
                 android:name="android.app.lib_name"
                 android:value="" />
         </activity>
         <activity
-            android:name="com.zeus.tec.ui.directionfinder.directionDrillInfoActivity"
+            android:name=".ui.directionfinder.directionDrillInfoActivity"
             android:exported="false"
-            android:screenOrientation="portrait">
+            android:screenOrientation="portrait" >
             <meta-data
                 android:name="android.app.lib_name"
                 android:value="" />
         </activity>
         <activity
-            android:name="com.zeus.tec.ui.directionfinder.directionProjectInfoActivity"
+            android:name=".ui.directionfinder.directionProjectInfoActivity"
             android:exported="false"
-            android:screenOrientation="portrait">
+            android:screenOrientation="portrait" >
             <meta-data
                 android:name="android.app.lib_name"
                 android:value="" />
         </activity>
         <activity
-            android:name="com.zeus.tec.ui.directionfinder.directionfinderDataCollectActivity"
+            android:name=".ui.directionfinder.directionfinderDataCollectActivity"
             android:exported="false"
-            android:screenOrientation="portrait">
+            android:screenOrientation="portrait" >
             <meta-data
                 android:name="android.app.lib_name"
                 android:value="" />
         </activity>
         <activity
-            android:name="com.zeus.tec.ui.directionfinder.directionfinderActivity"
+            android:name=".ui.directionfinder.directionfinderActivity"
             android:exported="false"
-            android:screenOrientation="portrait">
+            android:screenOrientation="portrait" >
             <meta-data
                 android:name="android.app.lib_name"
                 android:value="" />
@@ -180,7 +290,7 @@
         <activity
             android:name=".ui.leida.sampleTestActivity"
             android:exported="false"
-            android:screenOrientation="portrait">
+            android:screenOrientation="portrait" >
             <meta-data
                 android:name="android.app.lib_name"
                 android:value="" />
@@ -188,7 +298,7 @@
         <activity
             android:name=".ui.leida.LeidaDataCollectActivity"
             android:exported="false"
-            android:screenOrientation="portrait">
+            android:screenOrientation="portrait" >
             <meta-data
                 android:name="android.app.lib_name"
                 android:value="" />
@@ -206,7 +316,7 @@
             android:exported="true"
             android:launchMode="singleTask"
             android:screenOrientation="portrait"
-            android:theme="@style/Transparent">
+            android:theme="@style/Transparent" >
             <intent-filter>
                 <action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" />
             </intent-filter>
@@ -260,7 +370,7 @@
             android:name=".ui.SplashActivity"
             android:exported="true"
             android:screenOrientation="portrait"
-            android:theme="@style/SplashTheme">
+            android:theme="@style/SplashTheme" >
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -272,7 +382,7 @@
             android:name="androidx.core.content.FileProvider"
             android:authorities="com.zeus.tec.fileprovider"
             android:exported="false"
-            android:grantUriPermissions="true">
+            android:grantUriPermissions="true" >
             <meta-data
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_provider_paths" />

@@ -54,11 +54,11 @@ public class MiraSampleActivity extends AppCompatActivity {
             getWindow().setAttributes(attributes);
         }
         transparentNavBar(this);
-
+        BarUtils.transparentStatusBar(this);
         oneSampleChart = binding.chartSample;
         DataCache.SampleBean oneSample = new DataCache.SampleBean();
         oneSample.Sample = new float[1024];
-        BarUtils.transparentStatusBar(this);
+
         Random random = new Random();
 
         int index = 0;

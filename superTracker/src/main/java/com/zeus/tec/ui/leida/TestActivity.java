@@ -2,6 +2,7 @@ package com.zeus.tec.ui.leida;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
@@ -26,10 +27,12 @@ import com.zeus.tec.ui.leida.util.DecimalFormat1;
 import com.zeus.tec.ui.leida.util.fastToast;
 import com.zeus.tec.ui.tracker.util.TextHelper;
 import com.zeus.tec.model.utils.FeedbackUtil;
-
+import androidx.core.content.ContextCompat;
+import androidx.core.app.ActivityCompat;
+import androidx.appcompat.app.AppCompatActivity;
 import java.io.IOException;
 
-public class TestActivity extends Fragment {
+public class TestActivity extends Fragment  {
 
     private String[] starArray = {"512", "1024", "2048"};
     private String[] frequencyArray = {"1000", "2000", "4000"};
@@ -51,8 +54,11 @@ public class TestActivity extends Fragment {
 
         Spinner sp_frequency = view.findViewById(R.id.sp_Frequency);
         Spinner sp_startAdapter = view.findViewById(R.id.sp_sampleLength);
-        ArrayAdapter<String> startAdapter = new ArrayAdapter<String>(context, R.layout.item_select, starArray);
-        ArrayAdapter<String> frequencyAdapter = new ArrayAdapter<String>(context, R.layout.item_select, frequencyArray);
+        ArrayAdapter<String> startAdapter = new ArrayAdapter<>(context, R.layout.item_select, starArray);
+        ArrayAdapter<String> frequencyAdapter = new ArrayAdapter<>(context, R.layout.item_select, frequencyArray);
+
+        SharedPreferences sp =  requireActivity().getSharedPreferences("udp_config", Context.MODE_PRIVATE);
+        cache1.server_ip =(sp.getString("udp_ip","192.168.40.100"));
 
         edtAmp = view.findViewById(R.id.edt_Amp);
         edtAmp.setText("1");
@@ -139,7 +145,6 @@ public class TestActivity extends Fragment {
     DrawSampleThread drawSampleThread ;
 
 
-
     public  void  getDeviceStatus (){
         Thread TgetdeviceStatus = new Thread(() -> {
 
@@ -159,7 +164,6 @@ public class TestActivity extends Fragment {
     public void setting_param_click() throws IOException, InterruptedException {
         FeedbackUtil.getInstance().doFeedback();
         judgment();
-
     }
 
     public void start_test_click() throws IOException, InterruptedException {

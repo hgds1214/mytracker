@@ -6,53 +6,57 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Color;
-import android.os.Build;
 import android.os.Bundle;
-import android.os.StrictMode;
 import android.view.View;
+import android.widget.AdapterView;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import com.blankj.utilcode.util.FileUtils;
-import com.blankj.utilcode.util.PathUtils;
 import com.blankj.utilcode.util.ToastUtils;
 import com.zeus.tec.R;
-import com.zeus.tec.databinding.ActivityLeidaDataCollectBinding;
 import com.zeus.tec.databinding.ActivityYcsDataCollectBinding;
 import com.zeus.tec.db.TrackerDBManager;
-import com.zeus.tec.model.leida.MergeCache;
-import com.zeus.tec.model.leida.leidaPointRecordInfo;
 import com.zeus.tec.model.leida.leida_info;
 import com.zeus.tec.model.leida.main.FileBean;
-import com.zeus.tec.model.leida.main.PointParamter;
 import com.zeus.tec.model.utils.FeedbackUtil;
+import com.zeus.tec.model.utils.log.SuperLogUtil;
 import com.zeus.tec.model.ycs.YcsMainCache;
 import com.zeus.tec.model.ycs.YcsPoint;
-import com.zeus.tec.ui.leida.Apater.PointListAdapter;
 import com.zeus.tec.ui.leida.Apater.fileListAdapter;
-import com.zeus.tec.ui.leida.LeidaDataCollectActivity;
-import com.zeus.tec.ui.leida.ProjectleidainfoActivity;
 import com.zeus.tec.ui.leida.interfaceUtil.DialogCallback;
 import com.zeus.tec.ui.leida.util.IOtool;
 import com.zeus.tec.ui.leida.util.MesseagWindows;
 import com.zeus.tec.ui.leida.util.MyApplicationContext;
 import com.zeus.tec.ui.leida.util.MyTask;
+import com.zeus.tec.util.IOnClickCallBack;
 
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
+import java.net.DatagramPacket;
+import java.net.DatagramSocket;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 public class YcsDataCollectActivity extends AppCompatActivity implements View.OnClickListener {
 
     ActivityYcsDataCollectBinding binding;
     Context context1;
     YcsMainCache cache;
+
+    private ScheduledExecutorService scheduler;
+    private DatagramSocket socket;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -62,19 +66,80 @@ public class YcsDataCollectActivity extends AppCompatActivity implements View.On
         setContentView(binding.getRoot());
         context1 = MyApplicationContext.getInstance().getAppContext();
         cache = YcsMainCache.GetInstance();
-        StrictMode.ThreadPolicy policy = new StrictMode.ThreadPolicy.Builder().permitAll().build();
-        StrictMode.setThreadPolicy(policy);//这两句设置禁止所有检查
         try {
             loadLastProject();
         } catch (IOException e) {
             e.printStackTrace();
         }
+        superLogUtil = new SuperLogUtil(this);
+
         cache.CreatSendSocket();
         cache.CreatReceiveThread(this);
+        cache.receive.superLogUtil = superLogUtil;
+        cache.superLogUtil = superLogUtil;
         Thread th = new Thread(this::RefreshStatus);
         th.start();
+
+        Thread th1 = new Thread(() -> {
+            try {
+                byte[] buffer = new byte[1024];
+                rec_client = new DatagramSocket(2425);
+                DatagramPacket packet = new DatagramPacket(buffer, buffer.length);
+                rec_client.receive(packet);
+                cache.server_ip = packet.getAddress().getHostAddress();
+                SharedPreferences sp = this.getSharedPreferences(PREF, Context.MODE_PRIVATE);
+                sp.edit()
+                        .putString(KEY_IP, packet.getAddress().getHostAddress())
+                        .putInt(KEY_PORT, 1234)
+                        .apply();
+                RefreshStatus();
+            } catch (Exception ex) {
+                ToastUtils.showLong(ex.getMessage());
+            }
+        });
+        th1.start();
+
         initListener();
+
     }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        startUdpLoop();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        stopUdpLoop();
+    }
+
+    private void startUdpLoop() {
+        stopUdpLoop();  // 防止重复启动
+        scheduler = Executors.newSingleThreadScheduledExecutor();
+
+        scheduler.scheduleAtFixedRate(() -> {
+            try {
+                RefreshStatus();
+            } catch (Exception e) {
+                ToastUtils.showLong(e.getMessage());
+            }
+        }, 0, 5, TimeUnit.SECONDS);
+    }
+
+    private void stopUdpLoop() {
+        if (scheduler != null) {
+            scheduler.shutdownNow();
+            scheduler = null;
+        }
+
+    }
+
+    public DatagramSocket rec_client = null;
+    private static final String PREF = "udp_config";
+    private static final String KEY_IP = "udp_ip";
+    private static final String KEY_PORT = "udp_port";
 
     private void initListener() {
         step_1();
@@ -93,10 +158,24 @@ public class YcsDataCollectActivity extends AppCompatActivity implements View.On
         binding.tvDownload.setOnClickListener(this);
         binding.tvDelete.setOnClickListener(this);
         binding.ivBack.setOnClickListener(this);
+        binding.maTestBtn.setOnClickListener(this);
+        binding.tvShowDebug.setOnClickListener(this);
     }
 
     private void step_1() {
         binding.ivStep1.setState(1);
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        try {
+            rec_client.close();
+            cache.CloseReceiveThread();
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+        cache.pointList.clear();
     }
 
     private void loadLastProject() throws IOException {
@@ -107,16 +186,15 @@ public class YcsDataCollectActivity extends AppCompatActivity implements View.On
                 cache.trdFilePath = cache.rootFilePath + File.separator + cache.projectName + File.separator + cache.projectName + ".trd";
                 reader = new BufferedReader(new FileReader(cache.trdFilePath));
                 String[] projectInfoStr = reader.readLine().split("\t");
-                String str ;
-                int index =0;
-                for (int num = 0; ( str = reader.readLine()) != null; num++)
-                {
+                String str;
+                int index = 0;
+                for (int num = 0; (str = reader.readLine()) != null; num++) {
                     if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-                        String [] tmpStr  = str.split("\t");
+                        String[] tmpStr = str.split("\t");
                         String time = tmpStr[0];
-                        index ++;
+                        index++;
                         float distance = Float.parseFloat(tmpStr[3]);
-                        cache.pointList.add(new YcsPoint(index,time,distance));
+                        cache.pointList.add(new YcsPoint(index, time, distance));
                     }
                 }
                 reader.close();
@@ -145,6 +223,8 @@ public class YcsDataCollectActivity extends AppCompatActivity implements View.On
         }
     }
 
+
+    @SuppressLint("NonConstantResourceId")
     @Override
     public void onClick(View v) {
         FeedbackUtil.getInstance().doFeedback();
@@ -161,6 +241,21 @@ public class YcsDataCollectActivity extends AppCompatActivity implements View.On
                 th.start();
                 break;
             }
+            case R.id.ma_test_btn:{
+                MesseagWindows.showMessageBox(context1, "煤安测试", "是否进入煤安测试", new DialogCallback() {
+                    @Override
+                    public void onPositiveButtonClick() {
+                        Intent intent = new Intent(YcsDataCollectActivity.this, YcsMATestActivity.class);
+                        startActivity(intent);
+                    }
+
+                    @Override
+                    public void onNegativeButtonClick() {
+
+                    }
+                });
+                break;
+            }
             case R.id.start_button: {
                 if (cache.DeviceStatus != null) {
                     if (cache.DeviceStatus.status == 0) {
@@ -168,9 +263,28 @@ public class YcsDataCollectActivity extends AppCompatActivity implements View.On
                             ToastUtils.showLong("请先新建项目信息和设备参数");
                             return;
                         }
-                        StartWork();
+                        //增加采集和停止前的二次确认，避免误触发
+                        MesseagWindows.showMessageBox(this, "开始采集", "是否开始采集", new DialogCallback() {
+                            @Override
+                            public void onPositiveButtonClick() {
+                                StartWork();
+                            }
+
+                            @Override
+                            public void onNegativeButtonClick() {
+                            }
+                        });
                     } else if (cache.DeviceStatus.status == 1) {
-                        StopWork();
+                        MesseagWindows.showMessageBox(this, "停止采集", "是否停止采集", new DialogCallback() {
+                            @Override
+                            public void onPositiveButtonClick() {
+                                StopWork();
+                            }
+
+                            @Override
+                            public void onNegativeButtonClick() {
+                            }
+                        });
                     }
                 }
                 break;
@@ -182,6 +296,7 @@ public class YcsDataCollectActivity extends AppCompatActivity implements View.On
                         Intent intent = new Intent(YcsDataCollectActivity.this, YcsProjectSettingActivity.class);
                         startActivity(intent);
                     }
+
                     @Override
                     public void onNegativeButtonClick() {
                     }
@@ -204,7 +319,6 @@ public class YcsDataCollectActivity extends AppCompatActivity implements View.On
                 break;
             }
             case R.id.tv_Data_Download: {
-
                 break;
             }
             case R.id.tv_exit: {
@@ -235,6 +349,7 @@ public class YcsDataCollectActivity extends AppCompatActivity implements View.On
                             //  MessageBox.Show("项目文件删除失败!");
                         }
                     }
+
                     @Override
                     public void onNegativeButtonClick() {
                     }
@@ -253,7 +368,7 @@ public class YcsDataCollectActivity extends AppCompatActivity implements View.On
                 }
                 break;
             }
-            case R.id.tv_program_paramter:{
+            case R.id.tv_program_paramter: {
                 if (binding.layProgramParamter.getVisibility() == View.GONE) {
                     binding.layProgramParamter.setVisibility(View.VISIBLE);
                     binding.layoutPointRecord.setVisibility(View.GONE);
@@ -302,10 +417,85 @@ public class YcsDataCollectActivity extends AppCompatActivity implements View.On
                         pointRecord();
                     }
                 }
+                break;
+            }
+            case R.id.iv_back: {
+                finish();
+                break;
+            }
+            case R.id.tv_show_debug:{
+                superLogUtil.show();
+                break;
             }
         }
     }
+    private SuperLogUtil superLogUtil;
     private boolean isignore = false;
+
+    private void stringToTimestampSeconds() {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+            LocalDateTime localDateTime = null;
+            localDateTime = LocalDateTime.parse("2025-11-13 08:12:46", formatter);
+            long timestamp = localDateTime
+                    .atZone(ZoneId.systemDefault())
+                    .toInstant()
+                    .toEpochMilli();
+        }
+    }
+
+    private void deletePointRecord() {
+        if (FileUtils.isFileExists(cache.sysFilePath)) {
+            BufferedReader reader = null;
+            String projectInfoStr = "";
+            try {
+                cache.trdFilePath = cache.rootFilePath + File.separator + cache.projectName + File.separator + cache.projectName + ".trd";
+                reader = new BufferedReader(new FileReader(cache.trdFilePath));
+                projectInfoStr = reader.readLine();
+                String str;
+                int index = 0;
+                cache.pointList.clear();
+                for (int num = 0; (str = reader.readLine()) != null; num++) {
+                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                        String[] tmpStr = str.split("\t");
+                        String time = tmpStr[0];
+                        index++;
+                        float distance = Float.parseFloat(tmpStr[3]);
+                        cache.pointList.add(new YcsPoint(index, time, distance, tmpStr[1]));
+                    }
+                }
+                reader.close();
+            } catch (Exception exception) {
+                exception.printStackTrace();
+            }
+            cache.pointList.remove(currentPointIndex - 1);
+
+            try {
+                if (FileUtils.isFileExists(cache.trdFilePath)) {
+                    String current_time = "";
+                    String content;
+                    float TotalDis = 0;
+                    IOtool.saveText(cache.trdFilePath, projectInfoStr);
+                    for (int i = 0; i < cache.pointList.size(); i++) {
+                        TotalDis = (i + 1) * cache.pointDistance;
+                        content = cache.pointList.get(i).time + '\t' + cache.pointList.get(i).timeCode + '\t' + cache.pointDistance + '\t' + TotalDis;
+                        IOtool.saveText(cache.trdFilePath, "\n", true);
+                        IOtool.saveText(cache.trdFilePath, content, true);
+                        cache.pointList.set(i, new YcsPoint(i + 1, cache.pointList.get(i).time, TotalDis));
+                    }
+                    cache.totalPoint = cache.pointList.size();
+                    binding.tv24.setText(String.valueOf(cache.pointList.size()));
+                    binding.tv23.setText(String.format("%.1f", TotalDis / 100f));
+                    initPointList(cache.pointList);
+
+                } else {
+                    Toast.makeText(this, "项目测点文件不存在，无法打点测试！", Toast.LENGTH_LONG).show();
+                }
+            } catch (Exception exception) {
+                ToastUtils.showLong(exception.getMessage());
+            }
+        }
+    }
 
     private void pointRecord() {
         try {
@@ -313,7 +503,11 @@ public class YcsDataCollectActivity extends AppCompatActivity implements View.On
                 String current_time = "";
                 String content;
                 LocalDateTime now;
-                long timecode = System.currentTimeMillis()/1000;//精确到秒
+                long currentTime = System.currentTimeMillis();
+                binding.cttCountdown.setStartTime(currentTime);
+                binding.cttCountdown.start();
+
+                long timecode = System.currentTimeMillis() / 1000;//精确到秒
                 if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
                     now = LocalDateTime.now();
                     int year = now.getYear();
@@ -354,11 +548,14 @@ public class YcsDataCollectActivity extends AppCompatActivity implements View.On
                 content = current_time + '\t' + timecode + '\t' + cache.pointDistance + '\t' + TotalDis;
                 IOtool.saveText(cache.trdFilePath, "\n", true);
                 IOtool.saveText(cache.trdFilePath, content, true);
-                cache.totalPoint = cache.pointList.size()+1;
-                cache.pointList.add(new YcsPoint(cache.totalPoint, current_time,TotalDis));
+                cache.totalPoint = cache.pointList.size() + 1;
+                cache.pointList.add(new YcsPoint(cache.totalPoint, current_time, TotalDis));
                 initPointList(cache.pointList);
                 binding.tv24.setText(String.valueOf(cache.pointList.size()));
-                binding.tv23.setText(String.format("%.1f", TotalDis/100f));
+                binding.tv23.setText(String.format("%.1f", TotalDis / 100f));
+                long currentTimeMillis = System.currentTimeMillis();
+                binding.cttCountdown.setStartRecordPointTime(currentTimeMillis);
+                binding.cttCountdown.startRecordPoint();
             } else {
                 Toast.makeText(this, "项目测点文件不存在，无法打点测试！", Toast.LENGTH_LONG).show();
             }
@@ -367,12 +564,52 @@ public class YcsDataCollectActivity extends AppCompatActivity implements View.On
         }
     }
 
+    IOnClickCallBack iOnClickCallBack = new IOnClickCallBack() {
+        @Override
+        public void click(int currentIndex) {
+            FeedbackUtil.getInstance().doFeedback();
+            currentPointIndex = currentIndex;
+        }
+    };
+
+    private int listPointClickNumb = 0;
+    private int currentPointIndex = 0;
+    private static final long DOUBLE_TIME = 1000;
+    private static long lastClickTime = 0;
+    private boolean isWindows = false;
+
     private void initPointList(List<YcsPoint> pointParamters) {
-        YcsPointListAdapter adapter = new YcsPointListAdapter(YcsDataCollectActivity.this, pointParamters);
+        YcsPointListAdapter adapter = new YcsPointListAdapter(YcsDataCollectActivity.this, pointParamters, iOnClickCallBack);
         binding.listPoint.setAdapter(adapter);
         binding.listPoint.setSelection(adapter.getCount() - 1);
+        binding.listPoint.setOnItemClickListener((parent, view, position, id) -> {
+            view.setSelected(true);
+            long currentTimeMillis = System.currentTimeMillis();
+            if (currentTimeMillis - lastClickTime < DOUBLE_TIME) {
+                if (position >= 0) {
+                    if (currentPointIndex == position + 1) {
+                        if (!isWindows) {
+                            isWindows = true;
+                            MesseagWindows.showMessageBox(context1, "删除点位", "是否删除删除点位", new DialogCallback() {
+                                @Override
+                                public void onPositiveButtonClick() {
+                                    listPointClickNumb = 0;
+                                    deletePointRecord();
+                                    isWindows = false;
+                                }
+                                @Override
+                                public void onNegativeButtonClick() {
+                                    isWindows = false;
+                                }
+                            });
+                        }
+                    }
+                }
+            }
+            lastClickTime = currentTimeMillis;
+            currentPointIndex = position + 1;
+        });
     }
-
 
     public void startWork(String fileName) {
         Boolean complete = false;
@@ -387,10 +624,8 @@ public class YcsDataCollectActivity extends AppCompatActivity implements View.On
     }
 
     public void tvDownload_click() {
-
         try {
             if (cache.selectFileName.equals("")) {
-                //MessageBox.Show("请选择需要下载的项目!");
                 Toast.makeText(this, "请选择需要下载的项目", Toast.LENGTH_LONG).show();
                 return;
             }
@@ -400,8 +635,7 @@ public class YcsDataCollectActivity extends AppCompatActivity implements View.On
                 progressBar.setVisibility(View.VISIBLE);
                 binding.tvStep1Text.setText("正在下载");
                 TextView steptext = binding.tvStep1Text;
-
-                YcsTask task = new YcsTask(progressBar, cache.selectFileName, steptext, 1, cache.trdFilePath.replace(".trd",".dat"));
+                YcsTask task = new YcsTask(progressBar, cache.selectFileName, steptext, 1, cache.trdFilePath.replace(".trd", ".dat"));
                 task.execute();
             } else {
                 MesseagWindows.showMessageBox(YcsDataCollectActivity.this, "是否下载", "该数据不是本次检测的数据,是否继续下载", new DialogCallback() {
@@ -442,11 +676,6 @@ public class YcsDataCollectActivity extends AppCompatActivity implements View.On
         } catch (Exception ex) {
             ToastUtils.showLong(ex.getLocalizedMessage());
         }
-
-    }
-
-    public void downLoadData() {
-
     }
 
     int index = 10;
@@ -505,7 +734,7 @@ public class YcsDataCollectActivity extends AppCompatActivity implements View.On
                         binding.tv22.setText(Gyro.substring(0, 3));
                         //往事不要再提，人生以多风雨，纵然记忆抹不去，爱与恨都还心底，真的要断了过去，让明天好好继续，你就不要再苦苦追问我的消息
                         //爱情他是个难题，让人目眩神迷，忘了痛或许可以，忘了你却太不容易，你不曾真的离去，你始终在我心里，我对你仍有爱意，我对自己无能为力
-                        //因为我人仍有梦，依然将你放在我心中，总是容易被往事打动，总是为了你心痛
+                        //因为我仍有梦，依然将你放在我心中，总是容易被往事打动，总是为了你心痛
                         //别留恋岁月中，我无意的柔情万种，不要问我是否再相逢，不要管我言不由衷
                         //为何你不懂(别说我不懂)，只要有爱就有痛，有一天你会知道，人生没有我并不会不同，
                         //人生已经太匆匆，我好害怕总是泪眼朦胧，忘了我就没有痛，将往事留在风中
@@ -514,7 +743,6 @@ public class YcsDataCollectActivity extends AppCompatActivity implements View.On
                         //人生已经太匆匆，我好害怕总是泪眼朦胧，忘了我就没有痛(忘了你也没有用)，将往事留在风中
                         //为何你不懂(别说我不懂)，只要有爱就有痛(有爱就有痛)，有一天你会知道，人生没有我并不会不同(没用你会不同)，
                         //人生已经太匆匆，我好害怕总是泪眼朦胧，忘了我就没有痛(忘了你也没有用)，将往事留在风中
-
                     }
                     binding.startButton.setEnabled(true);
                     binding.tvDataManage.setEnabled(true);
@@ -525,21 +753,26 @@ public class YcsDataCollectActivity extends AppCompatActivity implements View.On
             }
         } else {
             ((Activity) context1).runOnUiThread(() -> {
+                if (numberOfFailures<2)
+                {
+                    numberOfFailures++;
+                    return;
+                }
                 binding.ivStep1.setState(3);
                 binding.tvStep1Text.setText("设备连接失败,请检查手机热点是否打开");
                 binding.startButton.setEnabled(false);
                 binding.tvBuildProgram.setEnabled(false);
+                numberOfFailures=0;
                 // binding.tvPoint.setEnabled(false);
             });
         }
     }
-
+    private int numberOfFailures =0;
     private void StartWork() {
         RefreshStatus();
         if (cache.DeviceStatus != null) {
             if (cache.DeviceStatus.status == 1) {
                 Toast.makeText(this, "设备正在工作中，无法请求！", Toast.LENGTH_SHORT).show();
-
                 binding.tvDataManage.setEnabled(false);
                 binding.tvStatus.setText("正在运行");
                 binding.tvPoint.setEnabled(true);
@@ -550,7 +783,6 @@ public class YcsDataCollectActivity extends AppCompatActivity implements View.On
                     binding.startButton.setText("停止采集");
                     binding.tvPoint.setEnabled(true);
                     binding.tvStatus.setText("正在运行");
-
                     binding.tvDataManage.setEnabled(false);
                 } else {
                     Toast.makeText(this, "开始工作请求失败！", Toast.LENGTH_SHORT).show();

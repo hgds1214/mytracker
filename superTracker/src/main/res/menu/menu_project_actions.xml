@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/action_project_detail"
+        android:title="查看项目概况" />
+
+    <item
+        android:id="@+id/action_project_upload"
+        android:title="上传整个项目" />
+
+    <item
+        android:id="@+id/action_project_export"
+        android:title="导出项目" />
+
+    <item
+        android:id="@+id/action_project_expand_all"
+        android:title="展开全部钻孔" />
+
+    <item
+        android:id="@+id/action_project_collapse"
+        android:title="收起项目" />
+
+    <item
+        android:id="@+id/action_project_delete"
+        android:title="删除项目" />
+
+</menu>

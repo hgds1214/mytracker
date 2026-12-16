@@ -33,7 +33,7 @@ public class leida_info implements Serializable {
     public int frequency = 1;
     //public int [] FR = {1000,2000,4000};
     // 放大倍数
-    public int  Amp1 =1;
+    public int  Amp1 =13; //范围0-63倍 。0代表13.5db 没放大一倍就是加0.5db。
     // 延迟点数
     public int  Delay1 = 1 ;
     // 叠加次数
@@ -41,10 +41,10 @@ public class leida_info implements Serializable {
     // 打点距离（钻杆长度）
     public float drillPipeLength = 100.0f;
     // 时间间隔
-    public float timeSpace = 50;
+    public float timeSpace = 300;
 
     //陀螺阈值
-    public float GYROThreshold = 40;
+    public float GYROThreshold = 20;
 
     //下载地址
     public String dataDownload = "";
@@ -55,42 +55,8 @@ public class leida_info implements Serializable {
     //采集深度
     public float TotalDis =0;
 
-//    // 孔径坐标 X
-//    public double holeX;
-//    // 孔径坐标 Y
-//    public double holeY;
-//    // 孔径坐标 Z
-//    public double holeZ;
-//    // 护套长度 mm
-//    public long jacketLength;
-//    // 设计方位 u16 设计方位角??
-//    public int designDirection;
-//    // 设计倾角 s16
-//    public short designAngle;
-//    // 倾角修正角 s16 ??
-//    public short angleAdjustValue;
-//    // 设计方位角度 u16 ??
-//    public int designDirectionAngle;
-//    // 方位角修正 s16 ??
-//    public short directionAngleAdjustValue;
-//    // 设计深度 u32 3 bytes ??
-//    public long designLength;
-
-    // 测量间距 u16 ??
-
- //   public int measureSpacing;
-    // 设备ID u32 3 bytes ??
 
     public long deviceID;
-//
-//    // 校准模式
-//    public String adjustMode = "";
-//    // 现场照片
-//    public String livePhotos;
-//    // 现场照片MD5
-//    public String livePhotosMd5;
-    // 采集时间
-  //  public long collectionDateTime;
 
     // 是否数据合成
     public boolean isMerged;
@@ -102,13 +68,5 @@ public class leida_info implements Serializable {
     // 压缩文件
     public String zipPath;
     // 采集运行时长
-  //  public long countTimeTotal;
-    // 采集点数
- //   public long collectCount;
-
-  //  public int currentPoint=0;
-
-  //  public float currentDepth=0;
-
 
 }

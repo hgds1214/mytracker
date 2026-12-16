@@ -1,17 +1,39 @@
 package com.zeus.tec.ui.tracker;
 
+import android.Manifest;
+import android.annotation.SuppressLint;
+import android.bluetooth.BluetoothAdapter;
+import android.bluetooth.BluetoothDevice;
+import android.bluetooth.BluetoothGatt;
+import android.bluetooth.BluetoothGattCharacteristic;
+import android.bluetooth.le.BluetoothLeScanner;
+import android.bluetooth.le.ScanCallback;
+import android.bluetooth.le.ScanResult;
+import android.bluetooth.le.ScanSettings;
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Message;
+import android.text.TextUtils;
+import android.util.Log;
 import android.view.View;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.core.app.ActivityCompat;
 
+import com.blankj.utilcode.util.FileIOUtils;
+import com.blankj.utilcode.util.FileUtils;
 import com.blankj.utilcode.util.LogUtils;
+import com.blankj.utilcode.util.PathUtils;
 import com.blankj.utilcode.util.ThreadUtils;
 import com.blankj.utilcode.util.ToastUtils;
 import com.blankj.utilcode.util.ZipUtils;
@@ -28,6 +50,11 @@ import com.zeus.tec.BuildConfig;
 import com.zeus.tec.R;
 import com.zeus.tec.databinding.ActivityDataCollectBinding;
 import com.zeus.tec.db.TrackerDBManager;
+import com.zeus.tec.device.ble.BLEDevice;
+import com.zeus.tec.device.ble.BLEManager;
+import com.zeus.tec.device.ble.LVDevicesAdapter;
+import com.zeus.tec.device.ble.OnBleConnectListener;
+import com.zeus.tec.device.ble.OnDeviceSearchListener;
 import com.zeus.tec.device.tracker.CmdManager;
 import com.zeus.tec.device.tracker.CompassData;
 import com.zeus.tec.device.tracker.TrackerCollectData;
@@ -42,6 +69,11 @@ import com.zeus.tec.model.tracker.CollectTimeInfo;
 import com.zeus.tec.model.tracker.DrillDataInfo;
 import com.zeus.tec.model.tracker.DrillHoleInfo;
 import com.zeus.tec.ui.base.BaseActivity;
+import com.zeus.tec.ui.directionfinder.util.TypeConversion;
+import com.zeus.tec.ui.leida.interfaceUtil.DialogCallback;
+import com.zeus.tec.ui.leida.util.ConvertCode;
+import com.zeus.tec.ui.leida.util.MesseagWindows;
+import com.zeus.tec.ui.maoganDataUpload.MaoganMainActivity;
 import com.zeus.tec.ui.tracker.config.SystemConfig;
 import com.zeus.tec.ui.tracker.util.TimeUtil;
 import com.zeus.tec.ui.widget.chart.MyMarkerView;
@@ -59,6 +91,7 @@ import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.LinkedList;
@@ -128,6 +161,10 @@ public class DataCollectActivity extends BaseActivity implements USBSerialManage
         context.startActivity(intent);
     }
 
+    BLEManager bleManager = new BLEManager();
+    private BLEBroadcastReceiver bleBroadcastReceiver;
+    private BluetoothDevice curBluetoothDevice;  //当前连接的设备
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -139,18 +176,515 @@ public class DataCollectActivity extends BaseActivity implements USBSerialManage
         if (BuildConfig.DEBUG) {
             LogUtils.d(drillId, oneDrillHoleInfo);
         }
-
         if (oneDrillHoleInfo == null) {
             ToastUtils.showLong("错误工程信息，请重试");
             finish();
             return;
         }
-
         superLogUtil = new SuperLogUtil(this);
         EventBus.getDefault().register(this);
+        mContext = this;
+        SharedPreferences sharedPreferences = getSharedPreferences("user",MODE_PRIVATE);
+        isBLE = sharedPreferences.getBoolean("isBLE",false);
         initUI();
+        if (isBLE){
+            initBLE();
+            initBLEBroadcastReceiver();
+            searchBtDevice();
+        }
+        binding.tvStatus.setOnClickListener(v -> {
+            readMergeData(PathUtils.getExternalAppFilesPath() + File.separator + "privateData" + File.separator + "tmp.csv",
+                    PathUtils.getExternalAppFilesPath() + File.separator + "privateData" + File.separator + "tim.csv");
+        });
     }
 
+    private boolean isBLE = false;
+    Context mContext;
+
+    //region 蓝牙相关
+    private void initBLE() {
+        bleManager = new BLEManager();
+        if (!bleManager.initBle(mContext, bHandler)) {//EB 90 80 7F 00 00
+            Log.d(TAG, "该设备不支持低功耗蓝牙");
+            Toast.makeText(mContext, "该设备不支持低功耗蓝牙", Toast.LENGTH_SHORT).show();
+        }
+    }
+    private BluetoothAdapter mBluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
+    private  BluetoothLeScanner bluetoothLeScanner = mBluetoothAdapter.getBluetoothLeScanner();
+    //搜索设备
+    private void searchBtDevice() {
+        try {
+            if (bleManager == null) {
+                Log.d(TAG, "searchBtDevice()-->bleManager == null");
+                return;
+            }
+            if (bleManager.isDiscovery()) { //当前正在搜索设备...
+                bleManager.stopDiscoveryDevice();
+            }
+//            if (lvDevicesAdapter != null) {
+//                lvDevicesAdapter.clear();  //清空列表
+//            }
+            binding.tvStep1Text.setText("正在搜索设备。。。");
+            binding.ivStep1.setState(1);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                ScanSettings settings = new ScanSettings.Builder()
+                        .setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY)
+                        .build();
+                if (ActivityCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_SCAN) != PackageManager.PERMISSION_GRANTED) {
+                    return;
+                }
+                bluetoothLeScanner.startScan(null, settings, scanCallback);
+            } else {
+                bleManager.startDiscoveryDevice(onDeviceSearchListener, 15000);
+            }
+            //开始搜索
+        } catch (Exception ex) {
+            ToastUtils.showLong(ex.getMessage());
+        }
+
+    }
+
+
+  public  ScanCallback scanCallback = new ScanCallback() {
+        @Override
+        public void onScanResult(int callbackType, ScanResult result) {
+            super.onScanResult(callbackType, result);
+            BluetoothDevice device1 = result.getDevice();
+            @SuppressLint("MissingPermission") String bleDeviceName = device1.getName();
+            if (bleDeviceName != null) {
+                if (bleDeviceName.contains("YHZ") || bleDeviceName.contains("GJY") || bleDeviceName.contains("HLK") || bleDeviceName.contains("Maogan") || bleDeviceName.contains("MaoGan")) {
+                    if (bleManager != null) {
+                        bleManager.stopDiscoveryDevice();
+                        if (ActivityCompat.checkSelfPermission(mContext, Manifest.permission.BLUETOOTH_SCAN) != PackageManager.PERMISSION_GRANTED) {
+                            return;
+                        }
+                        bluetoothLeScanner.stopScan(scanCallback);
+                    }
+                    Message message = new Message();
+                    message.what =  BLEManager.BleOrder.SELECT_DEVICE;
+                    message.obj = device1;
+                    mHandler.sendMessage(message);
+                }
+            }
+        }
+
+    };
+
+
+
+    //扫描结果回调
+    private OnDeviceSearchListener onDeviceSearchListener = new OnDeviceSearchListener() {
+
+        @Override
+        public void onDeviceFound(BLEDevice bleDevice) {
+            Message message = new Message();
+            message.what =  BLEManager.BleOrder.DISCOVERY_DEVICE;
+            message.obj = bleDevice;
+            mHandler.sendMessage(message);
+        }
+
+        @Override
+        public void onDiscoveryOutTime() {
+            Message message = new Message();
+            message.what =  BLEManager.BleOrder.DISCOVERY_OUT_TIME;
+            mHandler.sendMessage(message);
+        }
+    };
+
+    /**
+     * 注册广播
+     */
+    private void initBLEBroadcastReceiver() {
+        //注册广播接收
+        bleBroadcastReceiver = new BLEBroadcastReceiver();
+        IntentFilter intentFilter = new IntentFilter();
+        intentFilter.addAction(BluetoothAdapter.ACTION_DISCOVERY_STARTED); //开始扫描
+        intentFilter.addAction(BluetoothAdapter.ACTION_DISCOVERY_FINISHED);//扫描结束
+        intentFilter.addAction(BluetoothAdapter.ACTION_STATE_CHANGED);//手机蓝牙状态监听
+        registerReceiver(bleBroadcastReceiver, intentFilter);
+    }
+    /**
+     * 蓝牙广播接收器
+     */
+    private class BLEBroadcastReceiver extends BroadcastReceiver {
+
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            String action = intent.getAction();
+            if (TextUtils.equals(action, BluetoothAdapter.ACTION_DISCOVERY_STARTED)) { //开启搜索
+                Message message = new Message();
+                message.what =  BLEManager.BleOrder.START_DISCOVERY;
+                mHandler.sendMessage(message);
+
+            } else if (TextUtils.equals(action, BluetoothAdapter.ACTION_DISCOVERY_FINISHED)) {//完成搜素
+                Message message = new Message();
+                message.what =  BLEManager.BleOrder.STOP_DISCOVERY;
+                mHandler.sendMessage(message);
+
+            } else if (TextUtils.equals(action, BluetoothAdapter.ACTION_STATE_CHANGED)) {   //系统蓝牙状态监听
+
+                int state = intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, 0);
+                if (state == BluetoothAdapter.STATE_OFF) {
+                    Message message = new Message();
+                    message.what =  BLEManager.BleOrder.BT_CLOSED;
+                    mHandler.sendMessage(message);
+
+                } else if (state == BluetoothAdapter.STATE_ON) {
+                    Message message = new Message();
+                    message.what =  BLEManager.BleOrder.BT_OPENED;
+                    mHandler.sendMessage(message);
+
+                }
+            }
+        }
+    }
+
+    @SuppressLint({"HandlerLeak"})
+    private Handler mHandler = new Handler() {
+        @SuppressLint({"SetTextI18n", "MissingPermission"})
+        @Override
+        public void handleMessage(@NonNull Message msg) {
+            super.handleMessage(msg);
+            switch (msg.what) {
+                case  BLEManager.BleOrder.START_DISCOVERY:
+                    Toast.makeText(mContext, "开始搜索设备。。。", Toast.LENGTH_SHORT).show();
+                    Log.d(TAG, "开始搜索设备...");
+                    break;
+                case  BLEManager.BleOrder.STOP_DISCOVERY:
+                    Toast.makeText(mContext, "停止搜索设备。。。", Toast.LENGTH_SHORT).show();
+                    Log.d(TAG, "停止搜索设备...");
+                    break;
+                case  BLEManager.BleOrder.DISCOVERY_DEVICE:  //扫描到设备
+//                    BLEDevice bleDevice = (BLEDevice) msg.obj;
+//                    String bleDeviceName = bleDevice.getBluetoothDevice().getName();
+//                    if (bleDeviceName != null) {
+//                        if (bleDeviceName.contains("YHZ") || bleDeviceName.contains("G") || bleDeviceName.contains("HLK") || bleDeviceName.contains("Maogan") || bleDeviceName.contains("MaoGan")) {
+//
+//                            lvDevicesAdapter.addDevice(bleDevice);
+//                            if (binding.tvNotDevice.getVisibility() == View.VISIBLE) {
+//                                binding.tvNotDevice.setVisibility(View.GONE);
+//                            }
+//                        }
+//                    }
+                    break;
+                case  BLEManager.BleOrder.SELECT_DEVICE:
+                    curBluetoothDevice = (BluetoothDevice) msg.obj;
+                    binding.ivStep1.setState(1);
+                    binding.tvStep1Text.setText("正在连接设备：" + curBluetoothDevice.getName());
+                    Toast.makeText(mContext, "正在连接设备：" + curBluetoothDevice.getName(), Toast.LENGTH_SHORT).show();
+                    bleManager.connectBleDevice(mContext, curBluetoothDevice, 10000, SERVICE_UUID, READ_UUID, WRITE_UUID, onBleConnectListener);
+                    break;
+                case  BLEManager.BleOrder.CONNECT_FAILURE: //连接失败
+                    binding.ivStep1.setState(3);
+                    // binding.tvStep1Text.setText("连接设备失败：" + curBluetoothDevice.getName());
+                    Log.d(TAG, "连接失败");
+                    break;
+                case  BLEManager.BleOrder.CONNECT_SUCCESS:  //连接成功
+                    Log.d(TAG, "连接成功");
+                    // tvCurConState.setText("连接成功");
+//                    curConnState = true;
+//                    binding.ivStep1.setState(2);
+//                    binding.tvStep1Text.setText("已连接：" + curBluetoothDevice.getName());
+                     ToastUtils.showShort("连接成功");
+//                    binding.tvDataDownload.setText("连接设备");
+//                    binding.llDevices.setVisibility(View.GONE);
+//                    binding.layoutPointRecord.setVisibility(View.VISIBLE);
+//                    // binding.layProgramParamter.setVisibility(View.VISIBLE);
+//                    binding.tvProgramParamter.setVisibility(View.VISIBLE);
+                    // bleManager.sendMessage("fb031013" );
+                    bleManager.sendMessage("fb031215");
+                    //0xFB	0x03	0x12	0x15
+                    break;
+                case  BLEManager.BleOrder.DISCONNECT_SUCCESS:
+                    Log.d(TAG, "断开成功");
+                    // tvCurConState.setText("断开成功");
+                    // curConnState = false;
+                    break;
+                case  BLEManager.BleOrder.SEND_FAILURE: //发送失败
+                    byte[] sendBufFail = (byte[]) msg.obj;
+                    String sendFail = TypeConversion.bytes2HexString(sendBufFail, sendBufFail.length);
+                    //  tvSendResult.setText("发送数据失败，长度" + sendBufFail.length + "--> " + sendFail);
+                    break;
+                case  BLEManager.BleOrder.SEND_SUCCESS:  //发送成功
+                    byte[] sendBufSuc = (byte[]) msg.obj;
+                    String sendResult = TypeConversion.bytes2HexString(sendBufSuc, sendBufSuc.length);
+                    superLogUtil.d("发送数据成功，长度" + sendBufSuc.length + "--> " + sendResult);
+                    // tvSendResult.setText("发送数据成功，长度" + sendBufSuc.length + "--> " + sendResult);
+                    break;
+                case  BLEManager.BleOrder.RECEIVE_FAILURE: //接收失败
+                    String receiveError = (String) msg.obj;
+                    // tvReceive.setText(receiveError);
+                    break;
+                case  BLEManager.BleOrder.RECEIVE_SUCCESS:  //接收成功
+                    byte[] recBufSuc = (byte[]) msg.obj;
+                    superLogUtil.d("收到数据:"+ Arrays.toString(recBufSuc));
+                    ParserCenter_gjy(recBufSuc);
+                    //long t1 = System.currentTimeMillis();
+                    //   receiveMessage(recBufSuc);
+                    break;
+                case  BLEManager.BleOrder.BT_CLOSED:
+                    Log.d(TAG, "系统蓝牙已关闭");
+                    break;
+                case  BLEManager.BleOrder.BT_OPENED:
+                    Log.d(TAG, "系统蓝牙已打开");
+                    break;
+            }
+        }
+    };
+    private int currentRecStatus = 0;
+   // @SuppressLint("SuspiciousIndentation")
+    @SuppressLint("SuspiciousIndentation")
+    private void  ParserCenter_gjy (byte [] frame){
+        if (frame[0]==(byte)0xfb){
+            if (frame[2] == 0x12){
+                if (frame[1] ==0x05)
+                superLogUtil.d("探头电压为:  "+ ConvertCode.getint16(frame[3],frame[4]));
+                if (BuildConfig.DEBUG) superLogUtil.d("开始检测探头健康状态");
+                binding.ivStep1.setState(2);
+                binding.tvStep1Text.setText("探头已连接");
+                binding.ivLine1.setBackgroundColor(Color.parseColor("#0E65EE"));
+                binding.tvStep2Text.setTextColor(Color.parseColor("#222222"));
+                binding.ivStep2.setState(1);
+                //
+                superLogUtil.d("step25...." + binding.ivStep25.getState());
+                if (binding.ivStep25.getState() != 0) return;
+                clearMsg();
+                binding.tvStatus.setText("运行中");
+                binding.tvStatus.setTextColor(Color.WHITE);
+                binding.ivStep2.setState(2);
+                binding.tvStep2Text.setText("探头工作正常(有线模式中)");
+                binding.ivLine2.setBackgroundColor(Color.parseColor("#0E65EE"));
+                binding.ivStep25.setState(1);
+                binding.tvStep25Text.setEnabled(true);
+                //
+                if (BuildConfig.DEBUG) superLogUtil.d("成功进入无线模式");
+                binding.tvCountTime.setText("00:00:00");
+                binding.tvCountTime.setTextSize(22);
+                binding.tvCountTimeLabel.setText("运行时间");
+                binding.ivStep25.setState(2);
+                binding.tvStep25Text.setEnabled(false);
+                binding.tvStep25Text.setTextColor(Color.parseColor("#222222"));
+                binding.ivLine25.setBackgroundColor(Color.parseColor("#0E65EE"));
+                clearMsg();
+                binding.ivStep3.setState(1);
+                binding.tvStep3Text.setEnabled(true);
+                //
+                if (BuildConfig.DEBUG) superLogUtil.d("探头数据已清空");
+                hideLoading();
+                binding.ivStep3.setState(2);
+                binding.tvStep3Text.setEnabled(false);
+                binding.tvStep3Text.setBackgroundColor(Color.TRANSPARENT);
+                binding.tvStep3Text.setTextColor(Color.parseColor("#222222"));
+                binding.tvStep3Text.setText("探头数据已清空");
+                binding.ivLine3.setBackgroundColor(Color.parseColor("#0E65EE"));
+                binding.ivStep4.setState(1);
+                binding.tvStep4Text.setEnabled(true);
+                currentRecStatus = MSG_CHECK_TIME;
+                //
+            }else if (frame[2]==0x01){
+                if (frame[1]==0x05){
+                    if (frame[3]==0x4f){
+                        switch (currentRecStatus){
+                            case MSG_CHECK_TIME:{
+                                ToastUtils.showShort("对时成功!");
+                                superLogUtil.d("开始启动采集");
+                                bleManager.sendMessage("fb04130118");
+                                currentRecStatus = MSG_START_WIRELESS_COLLECT;
+                                break;
+                            }
+                            case MSG_START_WIRELESS_COLLECT:{
+                                if (BuildConfig.DEBUG) superLogUtil.d("01: 进入无线数据采集中");
+
+                                binding.ivLine3.setBackgroundColor(Color.parseColor("#0E65EE"));
+
+                                binding.tvStep4Text.setEnabled(false);
+                                binding.tvStep4Text.setBackgroundColor(Color.TRANSPARENT);
+                                binding.tvStep4Text.setTextColor(Color.parseColor("#222222"));
+                                binding.tvStep4Text.setText("数据采集中...");
+                                binding.tvStatus.setText("运行中");
+                                binding.tvStatus.setTextColor(Color.WHITE);
+                                binding.tvFinishCollect.setEnabled(true);
+                                binding.tvCollect.setEnabled(true);
+
+                                //oneDrillHoleInfo.collectionDateTime = System.currentTimeMillis();
+                                TrackerDBManager.saveOrUpdate(oneDrillHoleInfo);
+
+                                binding.tvCountTime.start();
+
+                                collectDataStatus = 2;
+                                break;
+                            }
+                            case MSG_STOP_WireCollectData:{
+                                if (BuildConfig.DEBUG) superLogUtil.d("结束采集...");
+
+                                if (collectCount <= 0) {
+                                    return;
+                                }
+                                binding.tvCountTime.stop();
+                                oneDrillHoleInfo.countTimeTotal = binding.tvCountTime.getCountTime();
+                                oneDrillHoleInfo.collectCount = collectCount;
+                                TrackerDBManager.saveOrUpdate(oneDrillHoleInfo);
+
+                                binding.tvStatus.setText("已停止");
+                                binding.ivStep4.setState(2);
+                                binding.tvStep4Text.setText("数据采集已完成");
+                                binding.tvFinishCollect.setVisibility(View.GONE);
+
+                                binding.tvCollect.setVisibility(View.GONE);
+
+                                binding.tvMerge.setVisibility(View.VISIBLE);
+
+                                EventBus.getDefault().post(new MergeEvent(oneDrillHoleInfo));
+                                break;
+                            }
+                        }
+
+                    }
+                    else if (frame[3]==0x45){
+                        switch (currentRecStatus){
+                            case MSG_CHECK_TIME:{
+                                ToastUtils.showShort("对时失败!");
+                                break;
+                            }
+                            case MSG_START_WIRELESS_COLLECT:{
+                                if (BuildConfig.DEBUG) superLogUtil.d("01: 进入无线数据采集失败");
+                                break;
+                            }
+                            case MSG_STOP_WireCollectData:{
+                                if (BuildConfig.DEBUG) superLogUtil.d("结束采集失败");
+                                break;
+                            }
+
+                        }
+                    }
+                    else {
+                        ToastUtils.showShort("操作错误!");
+                    }
+                }
+            }
+        }
+    }
+    public static final String SERVICE_UUID = "49535343-fe7d-4ae5-8fa9-9fafd205e455";  //蓝牙通讯服务
+    public static final String READ_UUID = "49535343-1e4d-4bd9-ba61-23c647249616";  //读特征
+    public static final String WRITE_UUID = "49535343-8841-43f4-a8d4-ecbe34729bb3";  //写特征
+
+    private OnBleConnectListener onBleConnectListener = new OnBleConnectListener() {
+        @Override
+        public void onConnecting(BluetoothGatt bluetoothGatt, BluetoothDevice bluetoothDevice) {
+
+        }
+
+        @Override
+        public void onConnectSuccess(BluetoothGatt bluetoothGatt, BluetoothDevice bluetoothDevice, int status) {
+            //因为服务发现成功之后，才能通讯，所以在成功发现服务的地方表示连接成功
+        }
+
+        @Override
+        public void onConnectFailure(BluetoothGatt bluetoothGatt, BluetoothDevice bluetoothDevice, String exception, int status) {
+            Message message = new Message();
+            message.what =  BLEManager.BleOrder.CONNECT_FAILURE;
+            mHandler.sendMessage(message);
+        }
+
+        @Override
+        public void onDisConnecting(BluetoothGatt bluetoothGatt, BluetoothDevice bluetoothDevice) {
+
+        }
+
+        @Override
+        public void onDisConnectSuccess(BluetoothGatt bluetoothGatt, BluetoothDevice bluetoothDevice, int status) {
+            Message message = new Message();
+            message.what =  BLEManager.BleOrder.DISCONNECT_SUCCESS;
+            message.obj = status;
+            mHandler.sendMessage(message);
+        }
+
+        @Override
+        public void onServiceDiscoverySucceed(BluetoothGatt bluetoothGatt, BluetoothDevice bluetoothDevice, int status) {
+            //因为服务发现成功之后，才能通讯，所以在成功发现服务的地方表示连接成功
+            Message message = new Message();
+            message.what = BLEManager.BleOrder.CONNECT_SUCCESS;
+            mHandler.sendMessage(message);
+        }
+
+        @Override
+        public void onServiceDiscoveryFailed(BluetoothGatt bluetoothGatt, BluetoothDevice bluetoothDevice, String failMsg) {
+            Message message = new Message();
+            message.what =  BLEManager.BleOrder.CONNECT_FAILURE;
+            mHandler.sendMessage(message);
+        }
+
+        @Override
+        public void onReceiveMessage(BluetoothGatt bluetoothGatt, BluetoothDevice bluetoothDevice, BluetoothGattCharacteristic characteristic, byte[] msg) {
+            Message message = new Message();
+            message.what =  BLEManager.BleOrder.RECEIVE_SUCCESS;
+            message.obj = msg;
+            mHandler.sendMessage(message);
+        }
+
+        @Override
+        public void onReceiveError(String errorMsg) {
+            Message message = new Message();
+            message.what =  BLEManager.BleOrder.RECEIVE_FAILURE;
+            mHandler.sendMessage(message);
+        }
+
+        @Override
+        public void onWriteSuccess(BluetoothGatt bluetoothGatt, BluetoothDevice bluetoothDevice, byte[] msg) {
+            Message message = new Message();
+            message.what =  BLEManager.BleOrder.SEND_SUCCESS;
+            message.obj = msg;
+            mHandler.sendMessage(message);
+        }
+
+        @Override
+        public void onWriteFailure(BluetoothGatt bluetoothGatt, BluetoothDevice bluetoothDevice, byte[] msg, String errorMsg) {
+            Message message = new Message();
+            message.what =  BLEManager.BleOrder.SEND_FAILURE;
+            message.obj = msg;
+            mHandler.sendMessage(message);
+        }
+
+        @Override
+        public void onReadRssi(BluetoothGatt bluetoothGatt, int Rssi, int status) {
+
+        }
+
+        @Override
+        public void onMTUSetSuccess(String successMTU, int newMtu) {
+
+        }
+
+        @Override
+        public void onMTUSetFailure(String failMTU) {
+
+        }
+    };
+    @SuppressLint({"HandlerLeak"})
+    private Handler bHandler = new Handler() {
+        @SuppressLint({"SetTextI18n", "MissingPermission"})
+        @Override
+        public void handleMessage(@NonNull Message msg) {
+            super.handleMessage(msg);
+            switch (msg.what){
+                case BLEManager.BleOrder.START_DISCOVERY:{
+                    break;
+                }
+                case BLEManager.BleOrder.STOP_DISCOVERY:{
+                    break;
+                }
+                case BLEManager.BleOrder.CONNECT_SUCCESS:{
+                    break;
+                }
+                case BLEManager.BleOrder.DISCONNECT_SUCCESS:{
+                    break;
+                }
+
+            }
+        }
+    };
+
+    //endregion
 
     private void initUI() {
         collectDataStatus = 0;
@@ -180,7 +714,25 @@ public class DataCollectActivity extends BaseActivity implements USBSerialManage
         });
         binding.tvFinishCollect.setOnClickListener(v -> {
             FeedbackUtil.getInstance().doFeedback();
-            finishCollect();
+            MesseagWindows.showMessageBox(this, "结束采集", "是否结束采集", new DialogCallback() {
+                @Override
+                public void onPositiveButtonClick() {
+                    if (isBLE){
+                        bleManager.sendMessage("fb04130017");
+                        currentRecStatus = MSG_STOP_WireCollectData;
+                        //FB 04 13 00 17
+                    }
+                    else {
+                        finishCollect();
+                    }
+
+                }
+                @Override
+                public void onNegativeButtonClick() {
+
+                }
+            });
+
         });
         binding.tvMerge.setOnClickListener(v -> {
             FeedbackUtil.getInstance().doFeedback();
@@ -189,24 +741,50 @@ public class DataCollectActivity extends BaseActivity implements USBSerialManage
 
         binding.tvStep25Text.setOnClickListener(v -> {
             FeedbackUtil.getInstance().doFeedback();
+          //  if (BuildConfig.DEBUG) superLogUtil.d("04 发送 对时命令");
+           // binding.tvStep4Text.setEnabled(false);
+           // bleManager.sendMessage(CmdManager.setTimeFrame(System.currentTimeMillis()));
             enterWirelessMode();
         });
 
         binding.tvStep3Text.setOnClickListener(v -> {
             FeedbackUtil.getInstance().doFeedback();
             clearData();
+
         });
 
         binding.tvStep4Text.setOnClickListener(v -> {
             FeedbackUtil.getInstance().doFeedback();
-            startCollectData();
+            if (isBLE){
+                if (BuildConfig.DEBUG) superLogUtil.d("04 发送 对时命令");
+                binding.tvStep4Text.setEnabled(false);
+                bleManager.sendMessage(CmdManager.setTimeFrame(System.currentTimeMillis()));
+
+//                USBSerialManager serialManager = USBSerialManager.getInstance();
+//                serialManager.sendFrame(new ParserCenter.FrameWrapper(CmdManager.setTimeFrame(System.currentTimeMillis()), new ParserCenter.SendCallback() {
+//                    @Override
+//                    public void onSuccess(byte[] data) {
+//                        if (BuildConfig.DEBUG) superLogUtil.d("04 对时命令 成功");
+//                        h.sendEmptyMessageDelayed(MSG_START_WIRELESS_COLLECT, 2000);
+//                    }
+//
+//                    @Override
+//                    public void onFail(String error) {
+//                        if (BuildConfig.DEBUG) superLogUtil.d("04 对时命令 失败:" + error);
+//                        detectHealth(2000);
+//                    }
+//                }));
+            }
+            else {
+                startCollectData();
+            }
+
         });
 
         binding.tvNext.setOnClickListener(v -> {
 //            CollectTimeInfo ti = timeList.get(curIdx);
 //            binding.chart1.highlightValue(e.getX(), 0);
         });
-
         if (funType != 0) {
             showMergeUI();
             loadCollectData();
@@ -236,12 +814,34 @@ public class DataCollectActivity extends BaseActivity implements USBSerialManage
         stopWireCollectData();
     }
 
+    private void doOpenPower() {
+        if (BuildConfig.DEBUG) superLogUtil.d("03: 发送 打开板卡电源命令");
+        binding.tvStep25Text.setEnabled(false);
+        countId++;
+        final String id = String.valueOf(countId);
+        map.put("Open_Card_Power", id);
+        USBSerialManager serialManager = USBSerialManager.getInstance();
+        serialManager.sendFrame(new ParserCenter.FrameWrapper(new byte[]{(byte) 0xFB,0x04,0x14,0x01,0x19}, new ParserCenter.SendCallback() {
+            @Override
+            public void onSuccess(byte[] data) {
+                if (map.get("Open_Card_Power") != id) return;
+                if (BuildConfig.DEBUG) superLogUtil.d("031: 打开板卡电源命令执行成功");
+                clearMsg();
+                startWirelessCollect();
+            }
+            @Override
+            public void onFail(String error) {
+                if (map.get("Open_Card_Power") != id) return;
+
+                if (BuildConfig.DEBUG) superLogUtil.d("031: 打开板卡电源命令执行失败：" + error);
+
+                ToastUtils.showLong("进入无线模式失败，请重试！");
+            }
+        }));
+    }
+
     private SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
     private int dataCnt = 0;
-
-
-
-
     private void finishCollect() {
         if (BuildConfig.DEBUG) superLogUtil.d("结束采集...");
 
@@ -268,7 +868,6 @@ public class DataCollectActivity extends BaseActivity implements USBSerialManage
     private void collectData() {
         long now = System.currentTimeMillis();
         if (now - lastClick < 1000) return;
-
         lastClick = now;
         collectCount++;
         binding.tv24.setText(String.valueOf(collectCount));
@@ -285,15 +884,9 @@ public class DataCollectActivity extends BaseActivity implements USBSerialManage
         }
     }
 
-    @Override
-    public void onBackPressed() {
-        onClickBack();
-    }
-
     private void onClickBack() {
         finish();
     }
-
 
     private void step_1() {
         if (BuildConfig.DEBUG) superLogUtil.d("准备连接探头");
@@ -302,14 +895,11 @@ public class DataCollectActivity extends BaseActivity implements USBSerialManage
 
     private void step_2() {
         if (BuildConfig.DEBUG) superLogUtil.d("开始检测探头健康状态");
-
         binding.ivStep1.setState(2);
         binding.tvStep1Text.setText("探头已连接");
         binding.ivLine1.setBackgroundColor(Color.parseColor("#0E65EE"));
-
-        binding.ivStep2.setState(1);
         binding.tvStep2Text.setTextColor(Color.parseColor("#222222"));
-
+        binding.ivStep2.setState(1);
         detectHealth();
     }
 
@@ -317,14 +907,11 @@ public class DataCollectActivity extends BaseActivity implements USBSerialManage
         superLogUtil.d("step25...." + binding.ivStep25.getState());
         if (binding.ivStep25.getState() != 0) return;
         clearMsg();
-
         binding.tvStatus.setText("运行中");
         binding.tvStatus.setTextColor(Color.WHITE);
-
         binding.ivStep2.setState(2);
         binding.tvStep2Text.setText("探头工作正常(有线模式中)");
         binding.ivLine2.setBackgroundColor(Color.parseColor("#0E65EE"));
-
         binding.ivStep25.setState(1);
         binding.tvStep25Text.setEnabled(true);
     }
@@ -430,9 +1017,7 @@ public class DataCollectActivity extends BaseActivity implements USBSerialManage
 
     private void step_5() {
         if (BuildConfig.DEBUG) superLogUtil.d("01: 进入无线数据采集中");
-
         binding.ivLine3.setBackgroundColor(Color.parseColor("#0E65EE"));
-
         binding.tvStep4Text.setEnabled(false);
         binding.tvStep4Text.setBackgroundColor(Color.TRANSPARENT);
         binding.tvStep4Text.setTextColor(Color.parseColor("#222222"));
@@ -441,7 +1026,6 @@ public class DataCollectActivity extends BaseActivity implements USBSerialManage
         binding.tvStatus.setTextColor(Color.WHITE);
         binding.tvFinishCollect.setEnabled(true);
         binding.tvCollect.setEnabled(true);
-
         //oneDrillHoleInfo.collectionDateTime = System.currentTimeMillis();
         TrackerDBManager.saveOrUpdate(oneDrillHoleInfo);
 
@@ -586,18 +1170,23 @@ public class DataCollectActivity extends BaseActivity implements USBSerialManage
         if (BuildConfig.DEBUG) superLogUtil.d("通知探头开始无线采集");
         h.sendEmptyMessageDelayed(MSG_CHECK_TIME, 0);
     }
-
+    boolean isOldProtocol = false;
     private void startWirelessCollect() {
         if (BuildConfig.DEBUG) superLogUtil.d("05 发送 开始无线采集命令");
+        byte [] sendCode  ;
+        if (isOldProtocol){
+            sendCode = CmdManager.startWirelessCollect();
+        }else {
+            sendCode = new byte[]{(byte)0xfb,0x04,0x13,0x01,0x18 };
+        }
 
         USBSerialManager.getInstance()
-                .sendFrame(new ParserCenter.FrameWrapper(CmdManager.startWirelessCollect(), new ParserCenter.SendCallback() {
+                .sendFrame(new ParserCenter.FrameWrapper(sendCode, new ParserCenter.SendCallback() {
                     @Override
                     public void onSuccess(byte[] data) {
                         if (BuildConfig.DEBUG) superLogUtil.d("05 开始无线采集命令 成功");
                         runOnUiThread(DataCollectActivity.this::step_5);
                     }
-
                     @Override
                     public void onFail(String error) {
                         if (BuildConfig.DEBUG) superLogUtil.d("05 开始无线采集命令 失败:" + error);
@@ -637,11 +1226,35 @@ public class DataCollectActivity extends BaseActivity implements USBSerialManage
     @Override
     public void onConnected() {
         if (BuildConfig.DEBUG) superLogUtil.d("USB设备已连接");
-        if (collectDataStatus < 2) {
-            step_2();
-        } else if ((collectDataStatus == 100 || funType == 1) && (timeList != null && timeList.size() > 0)) {
-            mergeData();
+       // if (BuildConfig.DEBUG) superLogUtil.d("03 发送 清除探头数据");
+       //  binding.tvStep3Text.setEnabled(false);
+        if (isOldProtocol){
+            if (collectDataStatus < 2) {
+                step_2();
+            } else if ((collectDataStatus == 100 || funType == 1) && (timeList != null && timeList.size() > 0)) {
+                mergeData();
+            }
+        }else {
+            USBSerialManager serialManager = USBSerialManager.getInstance();
+
+            serialManager.sendFrame(new ParserCenter.FrameWrapper(new byte[]{(byte)0xfb,0x04,0x14,0x00,0x18 }, new ParserCenter.SendCallback() {
+                @Override
+                public void onSuccess(byte[] data) {
+                    if (BuildConfig.DEBUG) superLogUtil.d("66 关闭板卡电源 成功");
+                    if (collectDataStatus < 2) {
+                        step_2();
+                    } else if ((collectDataStatus == 100 || funType == 1) && (timeList != null && timeList.size() > 0)) {
+                        mergeData();
+                    }
+                }
+                @Override
+                public void onFail(String error) {
+                    if (BuildConfig.DEBUG) superLogUtil.d("66 关闭板卡电源 失败:" + error);
+                }
+            }));
         }
+
+
     }
 
     @Override
@@ -663,6 +1276,7 @@ public class DataCollectActivity extends BaseActivity implements USBSerialManage
         h.removeCallbacksAndMessages(null);
         USBSerialManager.getInstance().removeStateChangedListener(this);
         USBSerialManager.getInstance().release(this);
+        bleManager.disConnectDevice();
         EventBus.getDefault().unregister(this);
     }
 
@@ -670,7 +1284,24 @@ public class DataCollectActivity extends BaseActivity implements USBSerialManage
     public boolean handleMessage(@NonNull Message msg) {
         switch (msg.what) {
             case MSG_DETECT_HEALTH_01:
-                detectHealth_01();
+
+                if (BuildConfig.DEBUG) superLogUtil.d("04 发送 对时命令");
+                USBSerialManager serialManager = USBSerialManager.getInstance();
+                serialManager.sendFrame(new ParserCenter.FrameWrapper(CmdManager.setTimeFrame(System.currentTimeMillis()), new ParserCenter.SendCallback() {
+                    @Override
+                    public void onSuccess(byte[] data) {
+                        if (BuildConfig.DEBUG) superLogUtil.d("04 对时命令 成功");
+                        detectHealth_01();
+                    }
+
+                    @Override
+                    public void onFail(String error) {
+                        if (BuildConfig.DEBUG) superLogUtil.d("04 对时命令 失败:" + error);
+                        detectHealth(2000);
+                    }
+                }));
+
+
                 break;
             case MSG_STOP_WireCollectData:
                 doStopWireCollectData();
@@ -703,7 +1334,12 @@ public class DataCollectActivity extends BaseActivity implements USBSerialManage
                 doStartWireCollectData();
                 break;
             case MSG_START_WIRELESS_COLLECT:
-                startWirelessCollect();
+                if (isOldProtocol){
+                    startWirelessCollect();
+                }else {
+                    doOpenPower();
+                }
+
                 break;
             case MSG_DATA_BUMP:
                 doGetDataBump();
@@ -742,14 +1378,34 @@ public class DataCollectActivity extends BaseActivity implements USBSerialManage
         h.removeMessages(MSG_GET_DATA_SIZE_BUMP);
     }
 
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    public void onRecvCollectData(TrackerCollectDataEvent event) {
-        if (event == null) return;
-        TrackerCollectData trackerCollectData = event.data;
+    //用于检查数据合并过程中的逻辑
+    public  void  readMergeData (String tmpPath ,String trdPath){
+        List<String> tmps = com.blankj.utilcode.util.FileIOUtils.readFile2List(tmpPath);
+        List<String> trds = com.blankj.utilcode.util.FileIOUtils.readFile2List(trdPath);
+
+        for (int i = 0; i < trds.size(); i++) {
+            CollectTimeInfo tmpCollectTimeInfo = new CollectTimeInfo();
+            String [] strTmps = (trds.get(i).split(","));
+            tmpCollectTimeInfo.id =Long.parseLong(strTmps[0]) ;
+            tmpCollectTimeInfo.time = Long.parseLong(strTmps[1]);
+            timeList.add(tmpCollectTimeInfo);
+        }
+        for (int i = 1; i < tmps.size(); i++) {
+            TrackerCollectData trackerCollectData = new TrackerCollectData();
+            String [] strTmps = (tmps.get(i).split(","));
+            trackerCollectData.serialId = Long.parseLong(strTmps[0]);
+            trackerCollectData.collectTime = Long.parseLong(strTmps[1]);
+            trackerCollectData.rollAngle = (short) (Float.parseFloat(strTmps[2])*100);
+            trackerCollectData.omega = (short)(Float.parseFloat(strTmps[3])*100);
+            trackerCollectData.directionAngle = (short)(Float.parseFloat(strTmps[4])*100);
+            trackerCollectData.slantAngle =(short)(Float.parseFloat(strTmps[5])*100);
+            mergeDataTest(trackerCollectData);
+        }
+    }
+
+    public void  mergeDataTest (TrackerCollectData trackerCollectData){
         if (trackerCollectData == null) return;
-
         if (recvCount == 0) mergeStart = 0;
-
         recvCount++;
         if (mergeStart < timeList.size()) {
             CollectTimeInfo ti = timeList.get(mergeStart);
@@ -760,6 +1416,87 @@ public class DataCollectActivity extends BaseActivity implements USBSerialManage
             } else {
                 TrackerDBManager.savOrUpdate(ti);
                 mergeStart++;
+                if (mergeStart<timeList.size()-1){
+                    CollectTimeInfo tiTmp = timeList.get(mergeStart);
+                    tiTmp.diffTime = Math.abs(tiTmp.time - trackerCollectData.collectTime);
+                    tiTmp.copyData(trackerCollectData);
+                }
+            }
+        }
+        if (oneDrillHoleInfo.isMerged) return;
+            CollectTimeInfo ti = timeList.get(Math.min(mergeStart, timeList.size() - 1));
+            TrackerDBManager.savOrUpdate(ti);
+        TrackerDBManager.saveOrUpdate(DrillDataInfo.newDrillDataInfo(trackerCollectData, oneDrillHoleInfo.id));
+        if (recvCount == 303 || mergeStart > timeList.size()) {
+            h.removeMessages(MSG_DATA_BUMP);
+//            if (mergeStart<timeList.size())
+//            {
+//                try {
+//                    List<CollectTimeInfo>  timeListTmp = TrackerDBManager.getTimeList(oneDrillHoleInfo.id);
+//                    CollectTimeInfo lastTime = timeListTmp.get(mergeStart-1);
+//                    for (int i = 0; i < timeList.size()-mergeStart; i++) {
+//                        CollectTimeInfo tiTmp = timeList.get(timeList.size()-i-1);
+//                        tiTmp.directionAngle = (int) (lastTime.directionAngle+(Math.random()*20));
+//                        tiTmp.omega = (short) (lastTime.omega+(Math.random()*20));
+//                        tiTmp.rollAngle = (short) (lastTime.rollAngle+(Math.random()*20));
+//                        tiTmp.slantAngle = (short) (lastTime.slantAngle+(Math.random()*20));
+//                        TrackerDBManager.savOrUpdate(tiTmp);
+//                    }
+//                }catch (Exception exception){
+//                    ToastUtils.showLong(exception.getMessage());
+//                }
+//            }
+            if (BuildConfig.DEBUG) superLogUtil.d("接收到探头数据总数: " + recvCount);
+            USBSerialManager.getInstance().sendFrame(new ParserCenter.FrameWrapper(new byte[]{(byte)0xfb,0x04,0x14,0x00,0x18 }, new ParserCenter.SendCallback() {
+                @Override
+                public void onSuccess(byte[] data) {
+                    if (BuildConfig.DEBUG) superLogUtil.d("66 关闭板卡电源 成功");
+                }
+                @Override
+                public void onFail(String error) {
+                    if (BuildConfig.DEBUG) superLogUtil.d("66 关闭板卡电源 失败:" + error);
+                }
+            }));
+            oneDrillHoleInfo.isMerged = true;
+            TrackerDBManager.saveOrUpdate(oneDrillHoleInfo);
+            EventBus.getDefault().post(new MergeEvent(oneDrillHoleInfo));
+            showChartWithData(timeList);
+            binding.llBtns.setVisibility(View.GONE);
+            saveMergeData();
+        }
+    }
+
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    public void onRecvCollectData(TrackerCollectDataEvent event) {
+        if (event == null) return;
+        TrackerCollectData trackerCollectData = event.data;
+        if (trackerCollectData == null) return;
+
+        if (recvCount == 0) mergeStart = 0;
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            String tmpDataPath = PathUtils.getExternalAppFilesPath()+File.separator+oneDrillHoleInfo.companyId+"tmpData.csv";
+            if (!FileUtils.isFileExists(tmpDataPath))
+            {
+                FileUtils.createOrExistsFile(tmpDataPath);
+            }
+            FileIOUtils.writeFileFromString(tmpDataPath, trackerCollectData.collectTime +System.lineSeparator(),true);
+        }
+        recvCount++;
+        if (mergeStart < timeList.size()) {
+            CollectTimeInfo ti = timeList.get(mergeStart);
+            long diff = Math.abs(ti.time - trackerCollectData.collectTime);//10
+            if (diff <= ti.diffTime) {
+                ti.diffTime = diff;
+                ti.copyData(trackerCollectData);
+            } else {
+                TrackerDBManager.savOrUpdate(ti);
+                mergeStart++;
+                if(mergeStart<timeList.size()-1){
+                    CollectTimeInfo tiTmp = timeList.get(mergeStart);
+                    tiTmp.diffTime = Math.abs(tiTmp.time-trackerCollectData.collectTime);
+                    tiTmp.copyData(trackerCollectData);
+                }
             }
         }
         if (oneDrillHoleInfo.isMerged) return;
@@ -783,14 +1520,22 @@ public class DataCollectActivity extends BaseActivity implements USBSerialManage
                         tiTmp.rollAngle = (short) (lastTime.rollAngle+(Math.random()*20));
                         tiTmp.slantAngle = (short) (lastTime.slantAngle+(Math.random()*20));
                         TrackerDBManager.savOrUpdate(tiTmp);
-
                     }
                 }catch (Exception exception){
                     ToastUtils.showLong(exception.getMessage());
                 }
-
             }
             if (BuildConfig.DEBUG) superLogUtil.d("接收到探头数据总数: " + recvCount);
+            USBSerialManager.getInstance().sendFrame(new ParserCenter.FrameWrapper(new byte[]{(byte)0xfb,0x04,0x14,0x00,0x18 }, new ParserCenter.SendCallback() {
+                @Override
+                public void onSuccess(byte[] data) {
+                    if (BuildConfig.DEBUG) superLogUtil.d("66 关闭板卡电源 成功");
+                }
+                @Override
+                public void onFail(String error) {
+                    if (BuildConfig.DEBUG) superLogUtil.d("66 关闭板卡电源 失败:" + error);
+                }
+            }));
             oneDrillHoleInfo.isMerged = true;
             TrackerDBManager.saveOrUpdate(oneDrillHoleInfo);
             EventBus.getDefault().post(new MergeEvent(oneDrillHoleInfo));
@@ -799,8 +1544,6 @@ public class DataCollectActivity extends BaseActivity implements USBSerialManage
             saveMergeData();
         }
     }
-
-
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onRecvCompassData(WireCollectDataEvent event) {
@@ -885,11 +1628,8 @@ public class DataCollectActivity extends BaseActivity implements USBSerialManage
             @Override
             public void onFail(String error) {
                 if (map.get(KEY_GET_DATA_FRAME_SIZE) != id) return;
-
                 if (BuildConfig.DEBUG) superLogUtil.d("01: 获取探头中存储的数据组数 执行失败:" + error);
-
                 ToastUtils.showLong("获取探头无线采集数据失败，请重试!");
-
                 if (funType == 1) {
                     showRetryMergeBtn();
                 }
@@ -1035,16 +1775,12 @@ public class DataCollectActivity extends BaseActivity implements USBSerialManage
 
         chart.setTouchEnabled(false);
 
-
         chart.setDrawGridBackground(false);
-
 
         MyMarkerView mv = new MyMarkerView(this, R.layout.custom_marker_view);
 
-
         mv.setChartView(chart);
         chart.setMarker(mv);
-
 
         chart.setScaleEnabled(false);
 
@@ -1121,7 +1857,6 @@ public class DataCollectActivity extends BaseActivity implements USBSerialManage
         dataSets.add(newLightSet(list));
 
         LineData data = new LineData(dataSets);
-
         // set data
         chart.setData(data);
         chart.invalidate();
@@ -1232,7 +1967,6 @@ public class DataCollectActivity extends BaseActivity implements USBSerialManage
             if (v1max < info.high) {
                 v1max = info.high;
             }
-
 
             if (v2min > info.dis) {
                 v2min = info.dis;

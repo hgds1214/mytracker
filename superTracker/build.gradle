@@ -2,22 +2,32 @@ plugins {
     id 'com.android.application'
 //    id("io.objectbox")
 }
-
+configurations.configureEach {
+    resolutionStrategy.force 'androidx.tracing:tracing:1.2.0'
+}
 android {
-    compileSdkVersion 32
+
+    compileSdkVersion 34
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_11
         targetCompatibility JavaVersion.VERSION_11
     }
-
+    signingConfigs {
+        release {
+            storeFile file('C:\\Users\\13720\\Desktop\\Android\\1keystore\\whcs_key.jks') // 密钥路径
+            storePassword '7296596tao'      // 密钥库密码
+            keyAlias 'whcs_key'                  // 密钥别名
+            keyPassword '7296596tao'            // 密钥密码
+        }
+    }
     defaultConfig {
         applicationId "com.zeus.tec"
         minSdkVersion 21
-        targetSdkVersion 32
+        targetSdkVersion 34
         vectorDrawables.useSupportLibrary = true
 
-        versionCode 300
-        versionName "V3.0.0(whcs)"
+        versionCode 410
+        versionName "V4.1.0(whcs)"
 
         missingDimensionStrategy 'device', 'anyDevice'
 
@@ -30,15 +40,23 @@ android {
     buildTypes {
         release {
             minifyEnabled true
+            signingConfig signingConfigs.release
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
+        debug {
+            signingConfig signingConfigs.release
+        }
+
     }
 
     viewBinding {
         enabled = true
     }
+    buildFeatures {
+        viewBinding true
+    }
 }
-
+def cameraXVersion = "1.2.3"
 dependencies {
     implementation project(':usbSerialForAndroid')
     implementation project(':AVLoadingIndicatorView')
@@ -59,7 +77,7 @@ dependencies {
     implementation 'com.github.xuexiangjys:XUpdate:2.1.4'
     implementation 'com.squareup.okio:okio:2.0.0'
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
-    implementation 'com.zhy:okhttputils:2.6.2'//鸿洋okhttputils
+   // implementation 'com.zhy:okhttputils:2.6.2'//鸿洋okhttputils
     implementation 'com.github.chrisbanes:PhotoView:2.3.0' //20240531
     implementation 'com.github.arcadefire:nice-spinner:1.4.4'//20240531
 
@@ -73,6 +91,10 @@ dependencies {
     implementation 'com.github.piasy:GlideImageViewFactory:1.8.1'
 
     implementation 'com.github.PhilJay:MPAndroidChart:v3.1.0'
+    implementation 'androidx.navigation:navigation-fragment:2.4.1'
+    implementation 'androidx.navigation:navigation-ui:2.4.1'
+    implementation 'androidx.activity:activity:1.8.2'
+    implementation 'androidx.preference:preference:1.2.0'
 
     debugImplementation("io.objectbox:objectbox-android-objectbrowser:$objectboxVersion")
     releaseImplementation("io.objectbox:objectbox-android:$objectboxVersion")
@@ -80,5 +102,20 @@ dependencies {
     implementation 'com.github.getActivity:XToast:8.5'
 
     implementation("org.greenrobot:eventbus:3.3.1")
+
+    implementation 'com.google.android.material:material:1.12.0'//2025-10-24
+    implementation "androidx.work:work-runtime:2.7.1" //2025-11-25
+
+    implementation 'com.google.code.gson:gson:2.14.0'//2026-06-08
+
+    implementation 'androidx.cardview:cardview:1.0.0'
+    implementation 'androidx.viewpager2:viewpager2:1.0.0'
+  //  implementation 'androidx.constraintlayout:constraintlayout:2.2.0'
+    implementation "androidx.camera:camera-camera2:1.2.3"
+    implementation "androidx.camera:camera-lifecycle:1.2.3"
+    implementation "androidx.camera:camera-video:1.2.3"
+    implementation "androidx.camera:camera-view:1.2.3"
+    implementation 'androidx.drawerlayout:drawerlayout:1.2.0'
+
 }
 apply plugin: 'io.objectbox'

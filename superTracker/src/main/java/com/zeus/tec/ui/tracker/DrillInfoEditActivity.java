@@ -49,21 +49,24 @@ public class DrillInfoEditActivity extends BaseActivity {
     private ActivityResultLauncher<Intent> resultLauncher;
     private ActivityDrillInfoBinding binding;
     private String uri;
+    private boolean isVirtual;
     File picfile = new File(PathUtils.getExternalAppFilesPath()+ File.separator+ "picData" + File.separator + "tmp.png");
     String  mFilePath = Environment.getExternalStorageDirectory().getPath();
+    public static final String KEY_IS_VIRTUAL_COLLECT = "IS_VIRTUAL_COLLECT";
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         binding = ActivityDrillInfoBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
         getPermission();
+        isVirtual = getIntent().getBooleanExtra(KEY_IS_VIRTUAL_COLLECT, false);
         StrictMode.VmPolicy.Builder builder = new StrictMode.VmPolicy.Builder();
         StrictMode.setVmPolicy(builder.build());
         builder.detectFileUriExposure();
         if (!FileUtils.createOrExistsFile(picfile)){
             LogUtils.e("创建文件失败：");
             ToastUtils.showLong("创建文件失败，请检查磁盘空间后重试!");
-            return ;
+            return;
         }
         binding.ivBack.setOnClickListener( v->{
             FeedbackUtil.getInstance().doFeedback();
@@ -76,9 +79,7 @@ public class DrillInfoEditActivity extends BaseActivity {
         binding.tvCapture.setOnClickListener( v-> {
             FeedbackUtil.getInstance().doFeedback();
             try {
-               resultLauncher.launch(takePhoto(picfile.getAbsolutePath()));
-               // resultLauncher.launch(new Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT,Uri.fromFile(picfile)));
-            }
+               resultLauncher.launch(takePhoto(picfile.getAbsolutePath()));}
             catch (Exception ex){
                 Log.e("TGA",ex.getLocalizedMessage());
             }
@@ -91,19 +92,14 @@ public class DrillInfoEditActivity extends BaseActivity {
             FeedbackUtil.getInstance().doFeedback();
             clickOK();
         });
-
-
         resultLauncher = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
             if (result.getResultCode() != RESULT_OK) return;
-
             onGetPicture(loadBmpChangeSize(picfile,4));
-           // onGetPicture((Bitmap)result.getData().getExtras().get("data"));
         });
         initUI();
     }
 
     /**
-     *
      * @param file 图片储存文件
      * @param size 压缩倍数=size*size
      */
@@ -237,7 +233,6 @@ public class DrillInfoEditActivity extends BaseActivity {
             ToastUtils.showLong("现场照片不能为空");
             return;
         }
-
         if (isShowLoading()) return;
         showLoading();
         ThreadUtils.executeByCached(new ThreadUtils.SimpleTask<DrillHoleInfo>() {
@@ -260,8 +255,6 @@ public class DrillInfoEditActivity extends BaseActivity {
                     String filePath = projectRoot + File.separator + "scene.png";
                     if (!ImageUtils.save(shotPicture, filePath, Bitmap.CompressFormat.PNG)) {
                         LogUtils.e("保存图片失败：" + filePath);
-                       // ToastUtils.showLong("保存图片失败，请重试!");
-                       // return null;
                     }
                     info.holeX = x;
                     info.holeY = y;
@@ -273,8 +266,7 @@ public class DrillInfoEditActivity extends BaseActivity {
                     info.livePhotos = filePath;
                     info.livePhotosMd5 = ConvertUtils.bytes2HexString(EncryptUtils.encryptMD5File(filePath));
                     info.projectRoot = projectRoot;
-
-                    info.collectionDateTime = time;/*System.currentTimeMillis();*/
+                    info.collectionDateTime = time;
                     info.id = TrackerDBManager.saveOrUpdate(info);
                     return info;
                 }catch (Exception e) {
@@ -287,9 +279,17 @@ public class DrillInfoEditActivity extends BaseActivity {
             public void onSuccess(DrillHoleInfo result) {
                 hideLoading();
                 if (result != null) {
-                    DataCollectActivity.launch(DrillInfoEditActivity.this, result.id);
-                    ActivityUtils.finishActivity(ProjectInfoEditActivity.class);
-                    finish();
+                    //进入虚拟采集
+                    if (!isVirtual){
+                        DataCollectActivity.launch(DrillInfoEditActivity.this, result.id);
+                        ActivityUtils.finishActivity(ProjectInfoEditActivity.class);
+                        finish();
+                    }
+                    else {
+                        startActivity(new Intent(DrillInfoEditActivity.this,VirtualCollectActivity.class));
+                        ActivityUtils.finishActivity(ProjectInfoEditActivity.class);
+                        finish();
+                    }
                 }
             }
         });
@@ -311,9 +311,7 @@ public class DrillInfoEditActivity extends BaseActivity {
     private SimpleDateFormat sdf = new SimpleDateFormat("yyyy年MM月dd日 HH时mm分");
     private void onGetPicture(Bitmap pic) {
         showPhotoView();
-
         time = System.currentTimeMillis();
-
         StringBuilder sb = new StringBuilder();
         sb.append("企业编号:").append(info.companyId);
         pic = ImageUtils.addTextWatermark(pic, sb.toString(), 40, Color.WHITE, 0, 30, true);
@@ -326,26 +324,8 @@ public class DrillInfoEditActivity extends BaseActivity {
         sb = new StringBuilder();
         sb.append("时间:").append(sdf.format(new Date(time)));
         pic = ImageUtils.addTextWatermark(pic, sb.toString(), 40, Color.WHITE, 0, 180, true);
-
         binding.ivSpot.setImageBitmap(pic);
-
         shotPicture = pic;
-
-
-        /*if (Build.VERSION.SDK_INT >= 24) {
-            uri = FileProvider.getUriForFile(this, getPackageName()+".fileprovider", file).toString();
-        } else {
-            uri = Uri.fromFile(file).toString();
-        }
-
-        if (Build.VERSION.SDK_INT > Build.VERSION_CODES.M) {
-            ContentResolver contentResolver = getContentResolver();
-            Uri deleteFileUri = FileProvider.getUriForFile(this, getPackageName()+".fileprovider", file);
-            grantUriPermission(getApplicationContext().getPackageName(), deleteFileUri, Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            contentResolver.delete(Uri.parse(uri), null, null);
-        } else {
-            FileUtils.delete(file);
-        }*/
         ImageUtils.save(pic, picfile, Bitmap.CompressFormat.PNG);
         uri = Uri.fromFile(picfile).toString();
     }

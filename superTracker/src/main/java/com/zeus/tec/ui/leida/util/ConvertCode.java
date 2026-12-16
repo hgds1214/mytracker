@@ -60,7 +60,7 @@ public  class ConvertCode {
     }
 
     public static byte [] getBytetoCSharp (float tmp){
-        byte [] result =  ByteBuffer.allocate(8).order(ByteOrder.LITTLE_ENDIAN).putFloat(tmp).array();
+        byte [] result =  ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN).putFloat(tmp).array();
         return result;
     }
 
